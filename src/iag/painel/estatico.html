@@ -143,7 +143,8 @@ function pintarGeral() {
     [suf.length ? fmt(mediana(suf.map(r => r.pond))) : '–', 'mediana do filtro (IAG ponderado)']
   ].map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const cont = D.meta.faixas.map((_, k) => suf.filter(r => r.fx === k).length);
-  $('#dist').innerHTML = cont.map((n, k) => n ? `<div style="width:${100 * n / suf.length}%;background:${D.meta.cores[k]}" title="${esc(D.meta.faixas[k])}: ${n}">${n}</div>` : '').join('');
+  // da governista para a oposição, na mesma ordem do gráfico de pontos
+  $('#dist').innerHTML = cont.map((n, k) => n ? `<div style="width:${100 * n / suf.length}%;background:${D.meta.cores[k]}" title="${esc(D.meta.faixas[k])}: ${n}">${n}</div>` : '').reverse().join('');
   desenharPontos();
   limite = 100; pintarTabela();
 }
@@ -236,9 +237,9 @@ function iniciar(dados) {
   opcoes($('#fPer'), ord.map(p => p.p), rotulo);
   opcoes($('#fPart'), [...new Set(D.valores.legislatura.map(v => v[10]).filter(Boolean))].sort());
   opcoes($('#fUf'), [...new Set(D.deputados.map(d => d[3]))].sort());
-  D.meta.faixas.forEach((f, k) => $('#fFx').insertAdjacentHTML('beforeend', `<option value="${k}">${esc(f)}</option>`));
+  [...D.meta.faixas.keys()].reverse().map(k => [D.meta.faixas[k], k]).forEach(([f, k]) => $('#fFx').insertAdjacentHTML('beforeend', `<option value="${k}">${esc(f)}</option>`));
   const c = D.meta.cortes;
-  $('#leg').innerHTML = D.meta.faixas.map((f, k) => `<span><i style="background:${D.meta.cores[k]}"></i>${esc(f)} ${k === 0 ? '< ' + fmt(c[0]) : k === c.length ? '≥ ' + fmt(c[k - 1]) : fmt(c[k - 1]) + ' a ' + fmt(c[k])}</span>`).join('');
+  $('#leg').innerHTML = D.meta.faixas.map((f, k) => `<span><i style="background:${D.meta.cores[k]}"></i>${esc(f)} ${k === 0 ? '< ' + fmt(c[0]) : k === c.length ? '≥ ' + fmt(c[k - 1]) : fmt(c[k - 1]) + ' a ' + fmt(c[k])}</span>`).reverse().join('');
   $('#rodape').innerHTML = `Dados abertos da Câmara dos Deputados. Última votação na base: ${dataBR(D.meta.ultima_votacao)}; última carga: ${dataBR(D.meta.ultima_carga)}. ${D.meta.versao_base ? `Base versão ${esc(D.meta.versao_base)}; p` : 'P'}arâmetros versão ${esc(D.meta.versao)}. <a href="${esc(D.meta.nota)}">Nota metodológica</a>.${D.meta.repositorio ? ` <a href="${esc(D.meta.repositorio)}">Código e base aberta</a>. DOI <a href="https://doi.org/${esc(D.meta.doi)}">${esc(D.meta.doi)}</a>.` : ''} Sem nota quando o deputado votou em menos de ${D.meta.amostra_minima} votações elegíveis (ou 25% delas).`;
   for (const id of ['#fPer', '#fPart', '#fUf', '#fFx', '#fInsuf']) $(id).addEventListener('change', () => { if (location.hash.startsWith('#d-')) rota(); pintarGeral(); });
   $('#fNome').addEventListener('input', pintarGeral);
@@ -254,7 +255,8 @@ function iniciar(dados) {
 
 (async () => {
   try {
-    const r = await fetch('dados.json', {cache: 'no-cache'}); // revalida: a página nova nunca lê dados velhos do cache const leitor = r.body.getReader(); const partes = []; let n = 0;
+    // no-cache: revalida a cada visita, para a página nova nunca ler dados velhos do cache
+    const r = await fetch('dados.json', {cache: 'no-cache'}); const leitor = r.body.getReader(); const partes = []; let n = 0;
     for (;;) { const {done, value} = await leitor.read(); if (done) break; partes.push(value); n += value.length; $('#carregando').textContent = `Carregando os dados… ${(n / 1048576).toFixed(1).replace('.', ',')} MB`; }
     const b = new Uint8Array(n); let o = 0; for (const p of partes) { b.set(p, o); o += p.length; }
     iniciar(JSON.parse(new TextDecoder().decode(b)));

@@ -117,6 +117,8 @@ def montar(engine) -> dict:
             "cores": [d.CORES_FAIXAS[n] for n in p.NOMES_FAIXAS],
             "amostra_minima": p.AMOSTRA_MINIMA_ABSOLUTA,
             "nota": d.NOTA_METODOLOGICA_URL,
+            "repositorio": d.REPOSITORIO_URL,
+            "doi": d.DOI,
             "votos": VOTOS,
         },
         "periodos": lista_periodos,

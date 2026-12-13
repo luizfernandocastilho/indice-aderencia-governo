@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Castilho
     given-names: Luiz Fernando
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-13"
 doi: "10.5281/zenodo.25155487"
 identifiers:

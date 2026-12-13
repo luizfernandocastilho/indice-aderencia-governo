@@ -26,9 +26,9 @@ A base gerada (um CSV por deputado e votação, agregados por deputado e por par
 
 Para citar, use o arquivo [`CITATION.cff`](CITATION.cff) (o GitHub mostra o botão "Cite this repository"):
 
-> CASTILHO, Luiz Fernando. *IAG: Índice de Alinhamento ao Governo na Câmara dos Deputados (57ª legislatura)*. Versão 1.0.0. Zenodo, 2026. DOI: [10.5281/zenodo.25155488](https://doi.org/10.5281/zenodo.25155488).
+> CASTILHO, Luiz Fernando. *IAG: Índice de Alinhamento ao Governo na Câmara dos Deputados (57ª legislatura)*. Versão 1.0.1. Zenodo, 2026. DOI: [10.5281/zenodo.25155487](https://doi.org/10.5281/zenodo.25155487).
 
-O DOI geral [10.5281/zenodo.25155487](https://doi.org/10.5281/zenodo.25155487) aponta sempre para a versão mais recente. O DOI cobre o código. A base 1.0 (votações até 10/12/2026) está nos anexos da [release v1.0.0](https://github.com/luizfernandocastilho/indice-aderencia-governo/releases/tag/v1.0.0), com `SHA256SUMS.txt` para conferência.
+O DOI geral acima aponta sempre para a versão mais recente; a versão 1.0.0, com o nome antigo (Índice de Aderência ao Governo), tem o DOI [10.5281/zenodo.25155488](https://doi.org/10.5281/zenodo.25155488). O DOI cobre o código. A base 1.0 (votações até 10/12/2026) está nos anexos da [release v1.0.0](https://github.com/luizfernandocastilho/indice-aderencia-governo/releases/tag/v1.0.0), com `SHA256SUMS.txt` para conferência.
 
 ## Requisitos
 

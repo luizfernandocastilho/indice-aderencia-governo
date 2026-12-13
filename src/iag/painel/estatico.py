@@ -18,6 +18,7 @@ from sqlalchemy import text
 
 from iag import parametros as p
 from iag.painel import dados as d
+from iag.publicacao.exportar import versao_da_base
 
 MODELO = Path(__file__).with_name("estatico.html")
 VOTOS = ["SIM", "NAO", "ABSTENCAO", "OBSTRUCAO"]
@@ -27,7 +28,7 @@ def _r(x, casas=1):
     return None if x is None or (isinstance(x, float) and np.isnan(x)) else round(float(x), casas)
 
 
-def montar(engine) -> dict:
+def montar(engine, versao_base: str | None = None) -> dict:
     with engine.connect() as con:
         iag = pd.read_sql(text("SELECT * FROM ouro.iag ORDER BY periodo, id_deputado"), con)
         sens = pd.read_sql(text("SELECT id_deputado, aviso_sensibilidade FROM ouro.validacao_sensibilidade"), con)
@@ -112,6 +113,7 @@ def montar(engine) -> dict:
             "ultima_votacao": str(atual["ultima_votacao"]),
             "ultima_carga": str(pd.Timestamp(atual["ultima_carga"]).date()),
             "versao": atual["versao_parametros"],
+            "versao_base": versao_base or versao_da_base(pd.Timestamp(atual["ultima_votacao"]).date()),
             "cortes": list(p.CORTES_FAIXAS),
             "faixas": list(p.NOMES_FAIXAS),
             "cores": [d.CORES_FAIXAS[n] for n in p.NOMES_FAIXAS],
@@ -142,10 +144,10 @@ def montar(engine) -> dict:
     }
 
 
-def gerar(pasta: Path, engine=None) -> Path:
+def gerar(pasta: Path, engine=None, versao_base: str | None = None) -> Path:
     engine = engine or d.engine_leitor()
     pasta.mkdir(parents=True, exist_ok=True)
-    dados = montar(engine)
+    dados = montar(engine, versao_base)
     (pasta / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     shutil.copyfile(MODELO, pasta / "index.html")
     return pasta

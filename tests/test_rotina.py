@@ -21,6 +21,7 @@ def isolada(tmp_path, monkeypatch):
     monkeypatch.setattr(r, "retrato", lambda e: ({"votacoes_elegiveis": 1}, leg))
     monkeypatch.setattr(r, "recalcular", lambda e: chamadas.append("recalcular"))
     monkeypatch.setattr(r, "publicar", lambda e, final=False: chamadas.append(f"publicar final={final}"))
+    monkeypatch.setattr(r, "publicar_pages", lambda final=False: chamadas.append(f"pages final={final}") or "pages ok")
     monkeypatch.setattr(r, "testar", lambda: (True, "ok"))
     import iag.publicacao.exportar as ex
     monkeypatch.setattr(ex, "cargas_origem", lambda e: pd.DataFrame({"conjunto": ["v"], "ano": [2026], "sha256": ["a"]}))
@@ -75,7 +76,8 @@ def test_atualizacao_publica(isolada, monkeypatch):
     monkeypatch.setattr(r, "baixar", lambda e, anos: ["votacoesVotos-2026"])
     e = r.rodar(date(2026, 12, 14), engine=object())
     assert e.status == "atualizado"
-    assert isolada == ["recalcular", "publicar final=False"]
+    assert isolada == ["recalcular", "publicar final=False", "pages final=False"]
+    assert e.pages == "pages ok"
     assert not r.MARCADOR_CONGELADO.exists()
 
 
@@ -83,7 +85,23 @@ def test_congelamento_roda_mesmo_sem_mudanca_e_desliga_a_rotina(isolada, monkeyp
     monkeypatch.setattr(r, "baixar", lambda e, anos: [])
     e = r.rodar(date(2027, 2, 1), engine=object())
     assert e.status == "congelado" and r.MARCADOR_CONGELADO.exists()
-    assert isolada == ["recalcular", "publicar final=True"]
+    assert isolada == ["recalcular", "publicar final=True", "pages final=True"]
     seguinte = r.rodar(date(2027, 2, 8), engine=object())
     assert seguinte.status == "ja_congelado"
-    assert isolada == ["recalcular", "publicar final=True"]
+    assert isolada == ["recalcular", "publicar final=True", "pages final=True"]
+
+
+def test_falha_no_pages_so_avisa(isolada, monkeypatch):
+    """Sem rede ou sem permissão no GitHub, a rotina termina atualizada e registra a falha."""
+    import subprocess
+
+    from iag.painel import pages
+
+    def falha(origem):
+        raise subprocess.CalledProcessError(1, ["git", "push"], stderr="sem rede")
+
+    monkeypatch.undo()
+    monkeypatch.setattr(pages, "publicar", falha)
+    monkeypatch.setattr(r, "avisar", lambda *a: isolada.append("avisar"))
+    assert r.publicar_pages() == "GitHub Pages: falhou (sem rede)"
+    assert isolada[-1] == "avisar"

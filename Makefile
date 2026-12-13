@@ -5,7 +5,7 @@ COMPOSE := docker compose
 # por isso o pacote é achado via PYTHONPATH.
 export PYTHONPATH := $(CURDIR)/src
 
-.PHONY: setup env banco esperar-banco esquemas ingest transform calc faixas validate app painel-estatico publicar conferir rotina congelar test parar
+.PHONY: setup env banco esperar-banco esquemas ingest transform calc faixas validate app painel-estatico pages publicar conferir rotina congelar test parar
 
 ## setup: cria o .env (se faltar), instala Python 3.12 e dependências e sobe o banco
 setup: env
@@ -58,6 +58,9 @@ app:  ## painel em http://localhost:8501
 
 painel-estatico:  ## gera dados/publicacao/painel (index.html + dados.json)
 	$(UV) run python -m iag.painel.estatico
+
+pages:  ## envia dados/publicacao/painel ao GitHub Pages (branch gh-pages, com CNAME)
+	$(UV) run python -m iag.painel.pages
 
 publicar:  ## gera a base aberta em dados/publicacao/atual (CSVs + dicionário, versão 1.0+AAAAMMDD)
 	$(UV) run python -m iag.publicacao

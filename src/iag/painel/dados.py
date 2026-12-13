@@ -21,6 +21,10 @@ PROPOSTA_URL = "https://claude.ai/artifact/EPEhdKqPZBJAiQtjsTuN1i"
 NOTA_METODOLOGICA_URL = "https://claude.ai/artifact/J4vh2MSyWX613HECMvJs9n"  # nota metodológica 1.0 (T09)
 REPOSITORIO_URL = "https://github.com/luizfernandocastilho/indice-aderencia-governo"
 DOI = "10.5281/zenodo.25155487"  # DOI geral no Zenodo (sempre a versão mais recente)
+# Painel público: GitHub Pages servido do branch gh-pages, com subdomínio próprio (arquivo CNAME).
+# Deixe PAGES_DOMINIO vazio para publicar só em luizfernandocastilho.github.io/indice-aderencia-governo.
+PAGES_DOMINIO = "iag.luizcastilho.com"
+PAGES_BRANCH = "gh-pages"
 
 
 def engine_leitor() -> Engine:

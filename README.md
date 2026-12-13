@@ -59,6 +59,7 @@ A conexão vem de `IAG_DB_URL` no `.env` (fora do Git). Modelo em `.env.exemplo`
 | `validate` | validação | T07 |
 | `app` | painel Streamlit | T08 |
 | `painel-estatico` | painel estático (HTML + JSON) | T08 |
+| `pages` | envia o painel estático ao GitHub Pages (https://iag.luizcastilho.com) | T10 |
 | `publicar` | base aberta em CSV e dicionário de dados, em `dados/publicacao/atual` | T09 |
 | `conferir` | confere 5 deputados sorteados entre base, painel e recálculo | T09 |
 | `rotina` | atualização semanal (baixa, recalcula se mudou, testa, publica, registra) | T10 |
@@ -90,7 +91,7 @@ dados/            # dados brutos e saídas (fora do Git), inclusive dados/public
 3. Se nenhum arquivo de votações mudou (o caso do recesso, de 23/12 a 1/2), registra "sem_mudancas" e para.
 4. Se mudou, refaz prata (com nova coleta na API de deputados, líderes, histórico e tramitações), ouro, o índice e a sensibilidade. **As faixas não são recalculadas:** os cortes vêm de `parametros.CORTES_FAIXAS` e `ouro.parametros`.
 5. Roda os testes. Se algum falhar, **não publica**, registra "falha" e avisa: notificação do macOS e resumo da tarefa agendada.
-6. Publica a base aberta em `dados/publicacao/atual` (versão `1.0+AAAAMMDD`; nunca sobrescreve uma versão lançada) e o painel estático em `dados/publicacao/painel`. A tarefa agendada republica o painel; a base fica só no computador até virar uma release.
+6. Publica a base aberta em `dados/publicacao/atual` (versão `1.0+AAAAMMDD`; nunca sobrescreve uma versão lançada) e o painel estático em `dados/publicacao/painel`. O painel vai também para o GitHub Pages (branch `gh-pages`); se o envio falhar, a rotina não para: registra a falha e avisa. A base fica só no computador até virar uma release.
 
 **Registros.** Ficam em `dados/rotina/`:
 
@@ -112,6 +113,18 @@ A rotina de segunda, 1/2/2027 (6h), já roda como congelamento, porque a data ch
 **Duração.** A execução com mudança leva de 1 a 3 horas. A maior parte é a nova coleta na API da Câmara, que derruba conexões e força novas tentativas. Uma semana sem mudança leva cerca de 2 minutos.
 
 **Rodar à mão.** `make rotina` roda a rotina normal. `./scripts/rotina.sh --forcar` recalcula mesmo sem mudança.
+
+## Painel público (GitHub Pages)
+
+O painel estático fica em **https://iag.luizcastilho.com** (endereço reserva: https://luizfernandocastilho.github.io/indice-aderencia-governo/). Ele é servido pelo GitHub Pages a partir do branch `gh-pages`, que guarda só o painel: `index.html`, `dados.json` (os mesmos números da base aberta), `CNAME` e `.nojekyll`. Nenhum dado bruto, credencial ou arquivo do `.env` vai para lá.
+
+- `make painel-estatico pages` gera o painel a partir do banco e envia. Se nada mudou, não há commit.
+- A cópia de trabalho do branch fica em `dados/gh-pages` (um `git worktree`, fora do Git do `main`). O envio usa o Git e as credenciais do próprio computador.
+- O rodapé mostra a versão da base (`1.0+AAAAMMDD`, pela data da última votação), a versão dos parâmetros e as datas da última votação e da última carga.
+- O domínio fica em `PAGES_DOMINIO`, em `src/iag/painel/dados.py`. Deixar vazio publica só no endereço `github.io`.
+- No congelamento (1/2/2027), a rotina envia o painel da versão final.
+
+Configuração feita uma vez: em Settings > Pages, fonte "Deploy from a branch", branch `gh-pages`, pasta `/`; domínio `iag.luizcastilho.com` e "Enforce HTTPS" marcado. No DNS de `luizcastilho.com`, um registro `CNAME` de `iag` para `luizfernandocastilho.github.io`.
 
 ## Regras
 

@@ -14,7 +14,10 @@ identifiers:
     description: "DOI geral (concept DOI), sempre a versão mais recente"
   - type: doi
     value: "10.5281/zenodo.25155488"
-    description: "DOI da versão 1.0.0"
+    description: "DOI da versão 1.0.0 (nome antigo: Índice de Aderência ao Governo)"
+  - type: doi
+    value: "10.5281/zenodo.25160138"
+    description: "DOI da versão 1.0.1"
 license: MIT
 repository-code: "https://github.com/luizfernandocastilho/indice-aderencia-governo"
 keywords:

@@ -131,7 +131,7 @@ def gravar_parametros(con) -> None:
         ("amostra_minima_proporcao", p.AMOSTRA_MINIMA_PROPORCAO, "Ou esta fração das elegíveis"),
         ("mediana_so_amostra_suficiente", p.MEDIANA_SO_AMOSTRA_SUFICIENTE, "IAG relativo"),
         ("numero_faixas", p.NUMERO_FAIXAS, "Faixas por Jenks"),
-        ("nomes_faixas", ",".join(p.NOMES_FAIXAS), "Da menor para a maior aderência"),
+        ("nomes_faixas", ",".join(p.NOMES_FAIXAS), "Da menor para o maior alinhamento"),
         ("cortes_faixas", "" if p.CORTES_FAIXAS is None else ",".join(map(str, p.CORTES_FAIXAS)), "Fixados na T06"),
         ("nivel_confianca", p.NIVEL_CONFIANCA, "Intervalos"),
         ("repeticoes_bootstrap", p.REPETICOES_BOOTSTRAP, "Bootstrap do IAG ponderado"),

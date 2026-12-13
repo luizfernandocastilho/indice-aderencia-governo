@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#16181b,#e8eaed);--mute:light-dark(#5b626b,#9aa2ab);--line:light-dark(#e3e6ea,#2a2f35);--zone:light-dark(#f3f5f7,#181c20);--band:#c2410c;--acc:light-dark(#01665e,#5ab4ac)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#16181b,#e8eaed);--mute:light-dark(#5b626b,#9aa2ab);--line:light-dark(#e3e6ea,#2a2f35);--zone:light-dark(#f3f5f7,#181c20);--band:#1d4ed8;--acc:light-dark(#01665e,#5ab4ac)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -18,12 +18,11 @@ h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-
 a{color:var(--acc)}
 .band{padding:clamp(22px,3.4vw,44px) max(4vw,16px)}
 .top{background:var(--band);color:#f2f3f5}
-.top p{max-width:70ch;color:#ffedd5;margin:.6em 0 0}
+.top p{max-width:70ch;color:#dbeafe;margin:.6em 0 0}
 .top .sub{font:600 clamp(18px,2.2vw,24px)/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;margin:.3em 0 0}
-.top .resumo{font-weight:600;color:#fff}
 .wrap{max-width:1240px;margin:0 auto}
 .filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:20px}
-.filtros label{display:grid;gap:4px;font-size:13px;color:#fff7ed}
+.filtros label{display:grid;gap:4px;font-size:13px;color:#eff6ff}
 select,input[type=search]{font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid #444b53;background:#2a2f35;color:#f2f3f5;max-width:100%}
 input[type=checkbox]{width:20px;height:20px;accent-color:#5ab4ac}
 .chk{display:flex!important;align-items:center;gap:8px;min-height:44px}
@@ -68,7 +67,6 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <header class="band top"><div class="wrap">
   <h1>IAG</h1>
   <p class="sub">Índice de Alinhamento ao Governo</p>
-  <p class="resumo" id="titulo"></p>
   <p>Com que frequência cada deputado federal votou como o Líder do Governo orientou, nas votações nominais do Plenário da Câmara, de 0 a 100. A nota principal é o IAG ponderado, em que votações disputadas e mais relevantes pesam mais.</p>
   <div class="filtros">
     <label>Período<select id="fPer"></select></label>
@@ -142,7 +140,6 @@ function opcoes(sel, vals, rot = x => x) { sel.insertAdjacentHTML('beforeend', v
 function pintarGeral() {
   const per = D.periodos.find(p => p.p === $('#fPer').value);
   const rs = linhasAtuais = linhas(), suf = rs.filter(r => r.suf);
-  $('#titulo').textContent = `Mediana da Câmara: ${fmt(per.m)} · ${rotulo(per.p)}`;
   $('#nums').innerHTML = [
     [rs.length, 'deputados no filtro'], [suf.length, 'com amostra suficiente'], [per.e, 'votações elegíveis no período'],
     [suf.length ? fmt(mediana(suf.map(r => r.pond))) : '–', 'mediana do filtro (IAG ponderado)']

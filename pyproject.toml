@@ -1,7 +1,7 @@
 [project]
 name = "iag"
 version = "0.1.0"
-description = "IAG: Índice de Aderência ao Governo na Câmara dos Deputados (57ª legislatura)"
+description = "IAG: Índice de Alinhamento ao Governo na Câmara dos Deputados (57ª legislatura)"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

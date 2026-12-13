@@ -9,7 +9,7 @@ import streamlit as st
 from iag import parametros as p
 from iag.painel import dados as d
 
-st.set_page_config(page_title="IAG · Índice de Aderência ao Governo", layout="wide")
+st.set_page_config(page_title="IAG · Índice de Alinhamento ao Governo", layout="wide")
 
 ESCALA = alt.Scale(domain=list(d.CORES_FAIXAS), range=list(d.CORES_FAIXAS.values()))
 
@@ -99,7 +99,7 @@ aba_geral, aba_ficha, aba_sobre = st.tabs(["Deputados", "Ficha do deputado", "Co
 # --------------------------------------------------------------------------- tela principal
 
 with aba_geral:
-    st.title("IAG · Índice de Aderência ao Governo")
+    st.title("IAG · Índice de Alinhamento ao Governo")
     st.write(
         "Com que frequência cada deputado federal votou como o Líder do Governo orientou, "
         "nas votações nominais do Plenário (0 a 100). A nota principal é o IAG ponderado."

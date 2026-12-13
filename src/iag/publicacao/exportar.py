@@ -231,7 +231,7 @@ def _dicionario(meta: dict, cargas: pd.DataFrame, arquivos: dict[str, dict]) -> 
     l = [
         "# IAG · Base aberta · dicionário de dados",
         "",
-        "Índice de Aderência ao Governo (IAG): com que frequência cada deputado federal votou como o Líder do Governo",
+        "Índice de Alinhamento ao Governo (IAG): com que frequência cada deputado federal votou como o Líder do Governo",
         "na Câmara orientou, nas votações nominais do Plenário da 57ª legislatura.",
         "",
         "| Item | Valor |",
@@ -244,7 +244,7 @@ def _dicionario(meta: dict, cargas: pd.DataFrame, arquivos: dict[str, dict]) -> 
         f"| Fonte | {FONTE} |",
         f"| Hash dos dados de origem (SHA-256) | `{meta['hash_origem']}` |",
         "",
-        "**Como citar.** Índice de Aderência ao Governo (IAG): deputados federais, 57ª legislatura. "
+        "**Como citar.** Índice de Alinhamento ao Governo (IAG): deputados federais, 57ª legislatura. "
         f"Versão {meta['versao_base']}, {meta['data_geracao']}. Dados: Câmara dos Deputados, Dados Abertos. Licença CC BY 4.0.",
         "",
         "**Formato.** CSV em UTF-8 (sem BOM), separador vírgula, aspas duplas quando necessário, decimal com ponto,",

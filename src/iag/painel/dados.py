@@ -19,6 +19,8 @@ CORES_FAIXAS = {
 }
 PROPOSTA_URL = "https://claude.ai/artifact/EPEhdKqPZBJAiQtjsTuN1i"
 NOTA_METODOLOGICA_URL = "https://claude.ai/artifact/J4vh2MSyWX613HECMvJs9n"  # nota metodológica 1.0 (T09)
+REPOSITORIO_URL = "https://github.com/luizfernandocastilho/indice-aderencia-governo"
+DOI = "10.5281/zenodo.25155487"  # DOI geral no Zenodo (sempre a versão mais recente)
 
 
 def engine_leitor() -> Engine:

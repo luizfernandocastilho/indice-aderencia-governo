@@ -6,7 +6,15 @@ authors:
   - family-names: Castilho
     given-names: Luiz Fernando
 version: "1.0.0"
-date-released: "2026-12-11"
+date-released: "2026-12-13"
+doi: "10.5281/zenodo.25155487"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25155487"
+    description: "DOI geral (concept DOI), sempre a versão mais recente"
+  - type: doi
+    value: "10.5281/zenodo.25155488"
+    description: "DOI da versão 1.0.0"
 license: MIT
 repository-code: "https://github.com/luizfernandocastilho/indice-aderencia-governo"
 keywords:

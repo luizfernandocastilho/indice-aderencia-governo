@@ -54,7 +54,8 @@ def rodape():
         f"Dados abertos da Câmara dos Deputados. Última votação na base: "
         f"{pd.Timestamp(a['ultima_votacao']):%d/%m/%Y}; última carga: {pd.Timestamp(a['ultima_carga']):%d/%m/%Y}. "
         f"Parâmetros versão {a['versao_parametros']}. "
-        f"[Nota metodológica]({d.NOTA_METODOLOGICA_URL})"
+        f"[Nota metodológica]({d.NOTA_METODOLOGICA_URL}) · [Código e base aberta]({d.REPOSITORIO_URL}) · "
+        f"DOI [{d.DOI}](https://doi.org/{d.DOI})"
     )
 
 

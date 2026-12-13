@@ -52,6 +52,7 @@ def montar(engine, versao_base: str | None = None) -> dict:
             con,
         )
         atual = pd.read_sql(text("SELECT * FROM ouro.painel_atualizacao"), con).iloc[0]
+    fotos = d.fotos(engine)
     ministros = {i: d.ministro(engine, i) for i in sorted(pd.read_sql(
         text("SELECT DISTINCT id_deputado FROM ouro.painel_ministros"), engine)["id_deputado"])}
 
@@ -124,7 +125,9 @@ def montar(engine, versao_base: str | None = None) -> dict:
             "votos": VOTOS,
         },
         "periodos": lista_periodos,
-        "deputados": [[int(r.id_deputado), r.nome_parlamentar, r.partido_atual, r.uf] for r in deps.itertuples()],
+        # [id, nome, partido atual, UF, URL da foto oficial ou null]
+        "deputados": [[int(r.id_deputado), r.nome_parlamentar, r.partido_atual, r.uf, fotos.get(int(r.id_deputado))]
+                      for r in deps.itertuples()],
         "valores": valores,
         "medianas_partido": medianas_partido,
         "trocas": [

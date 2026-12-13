@@ -48,9 +48,10 @@ def tabela(engine: Engine, periodo: str) -> pd.DataFrame:
     """Uma linha por deputado no período, pronta para exibir (nota vazia se a amostra é insuficiente)."""
     df = _q(
         engine,
-        """SELECT pub.*, i.mediana_camara, s.aviso_sensibilidade
+        """SELECT pub.*, i.mediana_camara, s.aviso_sensibilidade, f.url_foto
            FROM ouro.iag_publicacao pub
            JOIN ouro.iag i USING (periodo, id_deputado)
+           LEFT JOIN ouro.painel_fotos f ON f.id_deputado = pub.id_deputado
            LEFT JOIN ouro.validacao_sensibilidade s
                   ON s.id_deputado = pub.id_deputado AND pub.periodo = 'legislatura'
            WHERE pub.periodo = :p""",
@@ -64,6 +65,12 @@ def tabela(engine: Engine, periodo: str) -> pd.DataFrame:
         _avisos(suf, n, sens) for suf, n, sens in zip(df["amostra_suficiente"], df["n_votacoes"], df["aviso_sensibilidade"])
     ]
     return df.sort_values("iag_ponderado", ascending=False, na_position="last").reset_index(drop=True)
+
+
+def fotos(engine: Engine) -> dict[int, str]:
+    """URL da foto oficial (API da Câmara) por id do deputado."""
+    f = _q(engine, "SELECT id_deputado, url_foto FROM ouro.painel_fotos")
+    return {int(i): u for i, u in zip(f["id_deputado"], f["url_foto"])}
 
 
 def _avisos(suficiente: bool, n: int, sens: bool) -> str:

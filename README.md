@@ -16,7 +16,7 @@ O método completo está na nota metodológica 1.0. Os relatórios de cada etapa
 
 ## Dados abertos
 
-A base gerada (um CSV por deputado e votação, agregados por deputado e por partido, lista de votações e dicionário de dados) sai com `make publicar` em `dados/publicacao/v1`. Os CSVs não ficam no Git: são distribuídos como anexos das versões (Releases) do repositório. A base 1.0 (votações até 10/12/2026) está na [release v1.0.0](https://github.com/luizfernandocastilho/indice-aderencia-governo/releases/tag/v1.0.0), com `SHA256SUMS.txt` para conferência. Cada versão traz a data de corte e o hash SHA-256 dos arquivos de origem da Câmara.
+A base gerada (um CSV por deputado e votação, agregados por deputado e por partido, lista de votações e dicionário de dados) sai com `make publicar` em `dados/publicacao/v1`. Os CSVs não ficam no Git: são distribuídos como anexos das versões (Releases) do repositório. Cada versão traz a data de corte e o hash SHA-256 dos arquivos de origem da Câmara.
 
 ## Licença e citação
 
@@ -28,7 +28,7 @@ Para citar, use o arquivo [`CITATION.cff`](CITATION.cff) (o GitHub mostra o bot�
 
 > CASTILHO, Luiz Fernando. *IAG: Índice de Aderência ao Governo na Câmara dos Deputados (57ª legislatura)*. Versão 1.0.0. Zenodo, 2026. DOI: [10.5281/zenodo.25155488](https://doi.org/10.5281/zenodo.25155488).
 
-O DOI geral [10.5281/zenodo.25155487](https://doi.org/10.5281/zenodo.25155487) aponta sempre para a versão mais recente. O DOI cobre o código; a base de dados fica nos anexos da release.
+O DOI geral [10.5281/zenodo.25155487](https://doi.org/10.5281/zenodo.25155487) aponta sempre para a versão mais recente. O DOI cobre o código. A base 1.0 (votações até 10/12/2026) está nos anexos da [release v1.0.0](https://github.com/luizfernandocastilho/indice-aderencia-governo/releases/tag/v1.0.0), com `SHA256SUMS.txt` para conferência.
 
 ## Requisitos
 

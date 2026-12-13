@@ -39,6 +39,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}
+#tab td{vertical-align:middle}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tbody tr{cursor:pointer}tbody tr:hover{background:var(--zone)}
 .fx{display:inline-block;padding:1px 8px;border-radius:4px;color:#fff;font-size:13px;white-space:nowrap}
@@ -50,7 +51,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--zone)}
 .aviso{border-left:4px solid #d8b365;padding:8px 12px;background:var(--bg);margin:12px 0}
 .nota{font-size:13px;color:var(--mute)}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
-.dep{display:inline-flex;align-items:center;gap:10px;text-decoration:none}.dep span{text-decoration:underline}
+.dep{display:flex;align-items:center;gap:10px;text-decoration:none}.dep span{text-decoration:underline}
 .foto{flex:none;width:32px;height:42px;object-fit:cover;object-position:top;border-radius:4px;background:var(--line)}
 .foto.g{width:72px;height:96px;border-radius:6px}
 .fcab{display:flex;align-items:center;gap:16px}
@@ -253,7 +254,7 @@ function iniciar(dados) {
 
 (async () => {
   try {
-    const r = await fetch('dados.json'); const leitor = r.body.getReader(); const partes = []; let n = 0;
+    const r = await fetch('dados.json', {cache: 'no-cache'}); // revalida: a página nova nunca lê dados velhos do cache const leitor = r.body.getReader(); const partes = []; let n = 0;
     for (;;) { const {done, value} = await leitor.read(); if (done) break; partes.push(value); n += value.length; $('#carregando').textContent = `Carregando os dados… ${(n / 1048576).toFixed(1).replace('.', ',')} MB`; }
     const b = new Uint8Array(n); let o = 0; for (const p of partes) { b.set(p, o); o += p.length; }
     iniciar(JSON.parse(new TextDecoder().decode(b)));

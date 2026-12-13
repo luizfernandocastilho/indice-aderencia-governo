@@ -28,7 +28,9 @@ from iag.db import RAIZ, motor
 log = logging.getLogger(__name__)
 
 VERSAO_BASE = "1.0"
-PASTA_PADRAO = RAIZ / "dados" / "publicacao" / f"v{VERSAO_BASE.split('.')[0]}"
+# A rotina regrava a base a cada semana com dados novos. Ela vai para dados/publicacao/atual, com a versão
+# "1.0+AAAAMMDD" (data da última votação), e nunca sobrescreve uma versão já lançada (como a 1.0 da release v1.0.0).
+PASTA_PADRAO = RAIZ / "dados" / "publicacao" / "atual"
 LICENCA = "Creative Commons Atribuição 4.0 Internacional (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/deed.pt-br"
 FONTE = "Câmara dos Deputados, Dados Abertos (https://dadosabertos.camara.leg.br)"
 
@@ -192,18 +194,24 @@ def _sha256(caminho: Path) -> str:
 def cargas_origem(engine: Engine) -> pd.DataFrame:
     """Última carga de cada arquivo da Câmara, com o SHA-256 do arquivo baixado.
 
-    Uma carga ``sem_mudanca`` tem o mesmo SHA-256 da última ``carregado``, por isso basta esta.
+    Conta tanto a primeira carga (``carregado``) quanto as atualizações (``substituido``), que trocam o
+    arquivo no bronze. Uma carga ``sem_mudanca`` tem o mesmo SHA-256 da última dessas, por isso basta esta.
     """
     with engine.connect() as con:
         return pd.read_sql(
             text(
                 """SELECT DISTINCT ON (conjunto, ano) conjunto, ano, status, linhas, sha256, url, baixado_em
                    FROM bronze._log_cargas
-                   WHERE status = 'carregado' AND sha256 IS NOT NULL
+                   WHERE status IN ('carregado', 'substituido') AND sha256 IS NOT NULL
                    ORDER BY conjunto, ano, id DESC"""
             ),
             con,
         )
+
+
+def versao_da_base(dados_ate: date | None) -> str:
+    """Versão de uma base regerada: ``1.0+AAAAMMDD``, pela data da última votação."""
+    return f"{VERSAO_BASE}+{dados_ate:%Y%m%d}" if dados_ate else VERSAO_BASE
 
 
 def hash_origem(cargas: pd.DataFrame) -> str:
@@ -271,8 +279,12 @@ def _dicionario(meta: dict, cargas: pd.DataFrame, arquivos: dict[str, dict]) -> 
     return "\n".join(l)
 
 
-def exportar(destino: Path = PASTA_PADRAO, engine: Engine | None = None, versao: str = VERSAO_BASE) -> dict:
-    """Gera os CSVs e o dicionário em ``destino``; devolve contagens e hashes."""
+def exportar(destino: Path = PASTA_PADRAO, engine: Engine | None = None, versao: str | None = None) -> dict:
+    """Gera os CSVs e o dicionário em ``destino``; devolve contagens e hashes.
+
+    Sem ``versao``, usa ``versao_da_base`` (``1.0+AAAAMMDD``), para que duas bases diferentes nunca
+    tenham o mesmo número de versão.
+    """
     engine = engine or motor()
     destino.mkdir(parents=True, exist_ok=True)
     arquivos: dict[str, dict] = {}
@@ -289,7 +301,7 @@ def exportar(destino: Path = PASTA_PADRAO, engine: Engine | None = None, versao:
         dados_ate = con.execute(text("SELECT max(data) FROM ouro.deputado_votacao")).scalar()
     cargas = cargas_origem(engine)
     meta = {
-        "versao_base": versao,
+        "versao_base": versao or versao_da_base(dados_ate),
         "versao_parametros": p.VERSAO_PARAMETROS,
         "data_parametros": p.DATA_PARAMETROS.isoformat(),
         "data_geracao": date.today().isoformat(),

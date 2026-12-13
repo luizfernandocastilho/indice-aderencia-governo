@@ -9,7 +9,7 @@ Uma execução:
 4. se mudou: refaz prata (votações, API da Câmara e dimensões), ouro, o índice e a
    sensibilidade, sempre com os cortes de faixa fixos de ``parametros`` (as faixas não são recalculadas);
 5. roda os testes; se algum falhar, não publica e avisa;
-6. publica: base aberta em ``dados/publicacao/v1`` e painel estático;
+6. publica: base aberta em ``dados/publicacao/atual`` (versão ``1.0+AAAAMMDD``) e painel estático;
 7. registra contagens, diferenças em relação à execução anterior e quem mudou de faixa.
 
 Com ``congelar=True`` (a partir de 1/2/2027) faz uma execução completa, mesmo sem mudança,
@@ -180,7 +180,7 @@ def testar() -> tuple[bool, str]:
 
 
 def publicar(engine: Engine, final: bool = False) -> dict:
-    """Base aberta em dados/publicacao/v1 e painel estático; na versão final, também em dados/publicacao/final."""
+    """Base aberta em dados/publicacao/atual e painel estático; na versão final, também em dados/publicacao/final."""
     from iag.painel import estatico
     from iag.publicacao.exportar import PASTA_PADRAO, exportar
 

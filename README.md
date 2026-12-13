@@ -14,7 +14,7 @@ O método completo está na nota metodológica 1.0. Os relatórios de cada etapa
 
 ## Dados abertos
 
-A base gerada (um CSV por deputado e votação, agregados por deputado e por partido, lista de votações e dicionário de dados) sai com `make publicar` em `dados/publicacao/v1`. Os CSVs não ficam no Git: são distribuídos como anexos das versões (Releases) do repositório. Cada versão traz a data de corte e o hash SHA-256 dos arquivos de origem da Câmara.
+A base gerada (um CSV por deputado e votação, agregados por deputado e por partido, lista de votações e dicionário de dados) sai com `make publicar` (e com a rotina semanal) em `dados/publicacao/atual`, com a versão `1.0+AAAAMMDD` (data da última votação). Os CSVs não ficam no Git: as versões fechadas, como a 1.0, são distribuídas como anexos das versões (Releases) do repositório. Cada versão traz a data de corte e o hash SHA-256 dos arquivos de origem da Câmara.
 
 ## Licença e citação
 
@@ -55,7 +55,7 @@ A conexão vem de `IAG_DB_URL` no `.env` (fora do Git). Modelo em `.env.exemplo`
 | `validate` | validação | T07 |
 | `app` | painel Streamlit | T08 |
 | `painel-estatico` | painel estático (HTML + JSON) | T08 |
-| `publicar` | base aberta em CSV e dicionário de dados, em `dados/publicacao/v1` | T09 |
+| `publicar` | base aberta em CSV e dicionário de dados, em `dados/publicacao/atual` | T09 |
 | `conferir` | confere 5 deputados sorteados entre base, painel e recálculo | T09 |
 | `rotina` | atualização semanal (baixa, recalcula se mudou, testa, publica, registra) | T10 |
 | `congelar` | carga final e versão congelada (a partir de 1/2/2027) | T10 |
@@ -72,7 +72,7 @@ sql/              # esquemas e papel de leitura
 tests/
 notebooks/
 relatorios/       # relatórios de cada task (Tnn-...)
-dados/            # dados brutos e saídas (fora do Git), inclusive dados/publicacao/v1
+dados/            # dados brutos e saídas (fora do Git), inclusive dados/publicacao/atual
 ```
 
 ## Rotina semanal e congelamento (T10)
@@ -86,7 +86,7 @@ dados/            # dados brutos e saídas (fora do Git), inclusive dados/public
 3. Se nenhum arquivo de votações mudou (o caso do recesso, de 23/12 a 1/2), registra "sem_mudancas" e para.
 4. Se mudou, refaz prata (com nova coleta na API de deputados, líderes, histórico e tramitações), ouro, o índice e a sensibilidade. **As faixas não são recalculadas:** os cortes vêm de `parametros.CORTES_FAIXAS` e `ouro.parametros`.
 5. Roda os testes. Se algum falhar, **não publica**, registra "falha" e avisa: notificação do macOS e resumo da tarefa agendada.
-6. Publica a base aberta em `dados/publicacao/v1` e o painel estático em `dados/publicacao/painel`. A tarefa agendada copia os arquivos para a pasta do projeto e republica o painel.
+6. Publica a base aberta em `dados/publicacao/atual` (versão `1.0+AAAAMMDD`; nunca sobrescreve uma versão lançada) e o painel estático em `dados/publicacao/painel`. A tarefa agendada copia os arquivos para a pasta do projeto e republica o painel.
 
 **Registros.** Ficam em `dados/rotina/`:
 

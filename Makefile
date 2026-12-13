@@ -59,7 +59,7 @@ app:  ## painel em http://localhost:8501
 painel-estatico:  ## gera dados/publicacao/painel (index.html + dados.json)
 	$(UV) run python -m iag.painel.estatico
 
-publicar:  ## gera a base aberta em dados/publicacao/v1 (CSVs + dicionário)
+publicar:  ## gera a base aberta em dados/publicacao/atual (CSVs + dicionário, versão 1.0+AAAAMMDD)
 	$(UV) run python -m iag.publicacao
 
 rotina:  ## atualização semanal: baixa, recalcula se mudou, testa, publica e registra em dados/rotina

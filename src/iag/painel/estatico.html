@@ -20,7 +20,6 @@ a{color:var(--acc)}
 .top{background:var(--band);color:#f2f3f5}
 .top p{max-width:70ch;color:#dbeafe;margin:.6em 0 0}
 .top .sub{font:600 clamp(18px,2.2vw,24px)/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;margin:.3em 0 0}
-.top .resumo{font-weight:600;color:#fff}
 .wrap{max-width:1240px;margin:0 auto}
 .filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:20px}
 .filtros label{display:grid;gap:4px;font-size:13px;color:#eff6ff}
@@ -68,7 +67,6 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <header class="band top"><div class="wrap">
   <h1>IAG</h1>
   <p class="sub">Índice de Alinhamento ao Governo</p>
-  <p class="resumo" id="titulo"></p>
   <p>Com que frequência cada deputado federal votou como o Líder do Governo orientou, nas votações nominais do Plenário da Câmara, de 0 a 100. A nota principal é o IAG ponderado, em que votações disputadas e mais relevantes pesam mais.</p>
   <div class="filtros">
     <label>Período<select id="fPer"></select></label>
@@ -142,7 +140,6 @@ function opcoes(sel, vals, rot = x => x) { sel.insertAdjacentHTML('beforeend', v
 function pintarGeral() {
   const per = D.periodos.find(p => p.p === $('#fPer').value);
   const rs = linhasAtuais = linhas(), suf = rs.filter(r => r.suf);
-  $('#titulo').textContent = `Mediana da Câmara: ${fmt(per.m)} · ${rotulo(per.p)}`;
   $('#nums').innerHTML = [
     [rs.length, 'deputados no filtro'], [suf.length, 'com amostra suficiente'], [per.e, 'votações elegíveis no período'],
     [suf.length ? fmt(mediana(suf.map(r => r.pond))) : '–', 'mediana do filtro (IAG ponderado)']

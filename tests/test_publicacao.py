@@ -17,6 +17,13 @@ def test_hash_origem_nao_depende_da_ordem():
     assert ex.hash_origem(a.iloc[::-1]) == esperado
 
 
+def test_versao_da_base_leva_a_data_dos_dados():
+    from datetime import date
+    assert ex.versao_da_base(date(2026, 12, 11)) == "1.0+20261211"
+    assert ex.versao_da_base(None) == "1.0"
+    assert ex.PASTA_PADRAO.name == "atual"
+
+
 @pytest.fixture(scope="module")
 def base(tmp_path_factory):
     pasta = tmp_path_factory.mktemp("v1")

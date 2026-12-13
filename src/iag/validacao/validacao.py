@@ -324,7 +324,7 @@ def auditoria(engine: Engine, l: pd.DataFrame, destino: Path) -> pd.DataFrame:
                 "orientação; abstenção 0; obstrução 1 se o governo orientou Não e 0 se orientou Sim; "
                 "Art. 17 fica fora (vazio).",
                 "Peso final = disputa × relevância; disputa = 1 − |(Sim − Não)/(Sim + Não)|.",
-                "Dados da Câmara dos Deputados (dados abertos); planilha gerada pelo repositório iag-camara.",
+                "Dados da Câmara dos Deputados (dados abertos); planilha gerada pelo repositório indice-aderencia-governo.",
             ]
         }
     )

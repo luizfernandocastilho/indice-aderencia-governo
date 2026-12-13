@@ -9,7 +9,8 @@ Uma execução:
 4. se mudou: refaz prata (votações, API da Câmara e dimensões), ouro, o índice e a
    sensibilidade, sempre com os cortes de faixa fixos de ``parametros`` (as faixas não são recalculadas);
 5. roda os testes; se algum falhar, não publica e avisa;
-6. publica: base aberta em ``dados/publicacao/atual`` (versão ``1.0+AAAAMMDD``) e painel estático;
+6. publica: base aberta em ``dados/publicacao/atual`` (versão ``1.0+AAAAMMDD``) e painel estático,
+   que também vai para o GitHub Pages (branch gh-pages; uma falha no envio só gera aviso);
 7. registra contagens, diferenças em relação à execução anterior e quem mudou de faixa.
 
 Com ``congelar=True`` (a partir de 1/2/2027) faz uma execução completa, mesmo sem mudança,
@@ -56,6 +57,7 @@ class Execucao:
     antes: dict = field(default_factory=dict)
     depois: dict = field(default_factory=dict)
     mudancas_faixa: list[dict] = field(default_factory=list)
+    pages: str = ""
     fim: str = ""
 
 
@@ -188,8 +190,27 @@ def publicar(engine: Engine, final: bool = False) -> dict:
     estatico.gerar(RAIZ / "dados" / "publicacao" / "painel")
     if final:
         res = exportar(PASTA_FINAL, engine, versao=VERSAO_FINAL)
-        estatico.gerar(PASTA_FINAL / "painel")
+        estatico.gerar(PASTA_FINAL / "painel", versao_base=VERSAO_FINAL)
     return res
+
+
+def publicar_pages(final: bool = False) -> str:
+    """Envia o painel (o final, no congelamento) ao GitHub Pages; devolve uma linha para o registro.
+
+    Uma falha aqui não desfaz a publicação local: vira mensagem no registro e notificação.
+    """
+    from iag.painel import pages
+
+    origem = PASTA_FINAL / "painel" if final else pages.PASTA_PAINEL
+    try:
+        r = pages.publicar(origem)
+    except Exception as exc:  # noqa: BLE001 - git/rede: registra e segue
+        detalhe = getattr(exc, "stderr", "") or str(exc)
+        avisar("IAG: painel não foi para o GitHub Pages", detalhe.strip()[:200])
+        return f"GitHub Pages: falhou ({detalhe.strip()[:500]})"
+    if r.status == "sem_mudancas":
+        return f"GitHub Pages: painel já estava atualizado em {r.url}"
+    return f"GitHub Pages: painel publicado em {r.url} (commit {r.commit})"
 
 
 def avisar(titulo: str, texto: str) -> None:
@@ -228,6 +249,8 @@ def relatorio(e: Execucao) -> str:
         if e.mudancas_faixa:
             l += ["", "| Deputado | De | Para | IAG antes | IAG depois |", "|---|---|---|---|---|"]
             l += [f"| {m['deputado']} | {m['de']} | {m['para']} | {m['iag_antes']} | {m['iag_depois']} |" for m in e.mudancas_faixa]
+    if e.pages:
+        l += ["", e.pages]
     if e.hash_origem:
         l += ["", f"Hash dos dados de origem: `{e.hash_origem}`"]
     return "\n".join(l) + "\n"
@@ -274,6 +297,8 @@ def rodar(hoje: date | None = None, forcar: bool = False, congelar: bool | None 
         e.mudancas_faixa = mudancas_de_faixa(leg_antes, leg_depois)
         e.etapa = "publicação"
         publicar(engine, final=congelar)
+        e.etapa = "GitHub Pages"
+        e.pages = publicar_pages(final=congelar)
         if congelar:
             PASTA_ROTINA.mkdir(parents=True, exist_ok=True)
             MARCADOR_CONGELADO.write_text(

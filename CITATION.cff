@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Se usar este código ou a base do IAG, cite assim."
+title: "IAG: Índice de Aderência ao Governo na Câmara dos Deputados (57ª legislatura)"
+type: software
+authors:
+  - family-names: Castilho
+    given-names: Luiz Fernando
+version: "1.0.0"
+date-released: "2026-12-11"
+license: MIT
+repository-code: "https://github.com/luizfernandocastilho/indice-aderencia-governo"
+keywords:
+  - Câmara dos Deputados
+  - votações nominais
+  - governismo
+  - dados abertos
+abstract: >-
+  Mede, de 0 a 100, com que frequência cada deputado federal votou como o
+  Líder do Governo na Câmara orientou, nas votações nominais do Plenário da
+  57ª legislatura (1/2/2023 a 31/1/2027). Usa só dados abertos da Câmara.

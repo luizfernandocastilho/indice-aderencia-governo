@@ -1,0 +1,27 @@
+# Banco do IAG: PostgreSQL 16 com volume persistente e porta só em localhost.
+# Credenciais vêm do .env (copie de .env.exemplo).
+services:
+  db:
+    image: postgres:16
+    container_name: iag-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-iag}
+      POSTGRES_USER: ${POSTGRES_USER:-iag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      IAG_LEITOR_SENHA: ${IAG_LEITOR_SENHA:?defina IAG_LEITOR_SENHA no .env}
+    ports:
+      - "127.0.0.1:${IAG_DB_PORTA:-5440}:5432"
+    volumes:
+      - iag_pgdata:/var/lib/postgresql/data
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+      - ./sql:/iag-sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  iag_pgdata:
+    name: iag_pgdata

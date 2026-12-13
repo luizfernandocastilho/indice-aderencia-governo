@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do IAG</title>
+<meta name="claude:search" content="Painel do Índice de Aderência ao Governo (IAG): mostra, de 0 a 100, com que frequência cada deputado federal votou como o Líder do Governo orientou nas votações nominais do Plenário. Filtros por período, partido, UF e faixa, gráfico de pontos com intervalo e ficha de cada deputado com série histórica e votações divergentes. Tabela e gráficos sóbrios, em tons de marrom e verde-azulado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#16181b,#e8eaed);--mute:light-dark(#5b626b,#9aa2ab);--line:light-dark(#e3e6ea,#2a2f35);--zone:light-dark(#f3f5f7,#181c20);--band:#1f2328;--acc:light-dark(#01665e,#5ab4ac)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
+a{color:var(--acc)}
+.band{padding:clamp(22px,3.4vw,44px) max(4vw,16px)}
+.top{background:var(--band);color:#f2f3f5}
+.top p{max-width:70ch;color:#c9cdd2;margin:.6em 0 0}
+.wrap{max-width:1240px;margin:0 auto}
+.filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:20px}
+.filtros label{display:grid;gap:4px;font-size:13px;color:#c9cdd2}
+select,input[type=search]{font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid #444b53;background:#2a2f35;color:#f2f3f5;max-width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:#5ab4ac}
+.chk{display:flex!important;align-items:center;gap:8px;min-height:44px}
+:focus-visible{outline:3px solid #5ab4ac;outline-offset:2px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin:4px 0 18px}
+.num b{display:block;font:600 clamp(28px,3.4vw,40px)/1.1 "Space Grotesk",sans-serif}
+.num span{font-size:13px;color:var(--mute)}
+.dist{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.dist div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--zone)}
+.fx{display:inline-block;padding:1px 8px;border-radius:4px;color:#fff;font-size:13px;white-space:nowrap}
+.av{font-size:13px;color:var(--mute)}
+.mais{margin:14px 0;min-height:44px;padding:0 18px;font:600 15px Inter,sans-serif;border-radius:6px;border:1px solid var(--line);background:var(--zone);color:var(--ink);cursor:pointer}
+.ficha{background:var(--zone)}
+.ficha .cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;justify-content:space-between}
+.voltar{font-size:15px}
+.aviso{border-left:4px solid #d8b365;padding:8px 12px;background:var(--bg);margin:12px 0}
+.nota{font-size:13px;color:var(--mute)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1 id="titulo">Índice de Aderência ao Governo</h1>
+  <p>Com que frequência cada deputado federal votou como o Líder do Governo orientou, nas votações nominais do Plenário da Câmara, de 0 a 100. A nota principal é o IAG ponderado, em que votações disputadas e mais relevantes pesam mais.</p>
+  <div class="filtros">
+    <label>Período<select id="fPer"></select></label>
+    <label>Partido atual<select id="fPart"><option value="">Todos</option></select></label>
+    <label>UF<select id="fUf"><option value="">Todas</option></select></label>
+    <label>Faixa<select id="fFx"><option value="">Todas</option></select></label>
+    <label>Deputado<input id="fNome" type="search" placeholder="Buscar nome"></label>
+    <label class="chk"><input id="fInsuf" type="checkbox" checked>Incluir sem amostra suficiente</label>
+  </div>
+</div></header>
+
+<main>
+<section class="band" id="geral"><div class="wrap">
+  <p id="carregando">Carregando os dados…</p>
+  <div class="nums" id="nums"></div>
+  <div class="dist" id="dist" aria-label="Deputados por faixa"></div>
+  <div class="leg" id="leg"></div>
+  <h2 style="margin-top:28px">Deputados do maior para o menor IAG ponderado</h2>
+  <p class="nota">Ponto: IAG ponderado. Linha: intervalo de 95%. Tracejado: limites das faixas. Toque num ponto ou numa linha da tabela para abrir a ficha.</p>
+  <svg id="pontos" height="340" role="img" aria-label="Gráfico de pontos com intervalo"></svg>
+  <div class="scroll" style="margin-top:18px"><table class="stack" id="tab">
+    <thead><tr><th>Deputado</th><th>Partido</th><th>UF</th><th>IAG ponderado</th><th>Intervalo 95%</th><th>IAG simples</th><th>Presença na posição</th><th>Faixa</th><th>Votações</th><th>Avisos</th></tr></thead>
+    <tbody></tbody></table></div>
+  <button class="mais" id="mais" hidden>Mostrar mais</button>
+</div></section>
+
+<section class="band ficha" id="ficha" hidden><div class="wrap">
+  <div class="cab"><h2 id="fNomeDep"></h2><a class="voltar" href="#">Voltar à lista</a></div>
+  <div id="fCorpo"></div>
+  <h3 style="margin-top:22px">IAG ponderado na janela móvel de 12 meses</h3>
+  <svg id="serie" height="300" role="img" aria-label="Série da janela móvel"></svg>
+  <div class="leg" id="serieLeg"></div>
+  <div id="fTrocas"></div>
+  <h3 style="margin-top:22px" id="divTit"></h3>
+  <div class="scroll"><table class="stack" id="tabDiv"><thead><tr><th>Data</th><th>Matéria</th><th>Descrição</th><th>Governo</th><th>Voto</th><th>Placar</th><th>Disputa</th><th>Câmara</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap" id="rodape">Dados abertos da Câmara dos Deputados.</div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (x, c = 1) => x == null ? '' : x.toFixed(c).replace('.', ',');
+const dataBR = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+const rotulo = p => p === 'legislatura' ? 'Legislatura (fev/2023 a dez/2026)' : p.startsWith('ano:') ? 'Ano ' + p.slice(4) : '12 meses até ' + p.slice(11, 13) + '/' + p.slice(6, 10);
+const VOTO = {SIM: 'Sim', NAO: 'Não', ABSTENCAO: 'Abstenção', OBSTRUCAO: 'Obstrução'};
+let D, porId, limite = 100, linhasAtuais = [];
+
+function faixaBadge(k) { return k < 0 ? '' : `<span class="fx" style="background:${D.meta.cores[k]}">${esc(D.meta.faixas[k])}</span>`; }
+
+function linhas() {
+  const per = $('#fPer').value, part = $('#fPart').value, uf = $('#fUf').value, fx = $('#fFx').value;
+  const nome = $('#fNome').value.trim().toLowerCase(), insuf = $('#fInsuf').checked;
+  return D.valores[per].map(v => {
+    const dep = D.deputados[v[0]];
+    const av = !v[8] ? `amostra insuficiente: votou em ${v[6]} votações elegíveis` :
+      v[9] ? 'faixa muda com outro peso para os requerimentos' : '';
+    return {k: v[0], id: dep[0], nome: dep[1], part: v[10] || dep[2], uf: dep[3], pond: v[8] ? v[1] : null, simp: v[8] ? v[2] : null,
+            pres: v[8] ? v[3] : null, inf: v[8] ? v[4] : null, sup: v[8] ? v[5] : null, n: v[6], fx: v[7], suf: v[8], av};
+  }).filter(r => (!part || r.part === part) && (!uf || r.uf === uf) && (fx === '' || r.fx === +fx) && (insuf || r.suf)
+       && (!nome || r.nome.toLowerCase().includes(nome)))
+    .sort((a, b) => (b.pond ?? -1) - (a.pond ?? -1) || a.nome.localeCompare(b.nome));
+}
+
+function opcoes(sel, vals, rot = x => x) { sel.insertAdjacentHTML('beforeend', vals.map(v => `<option value="${esc(v)}">${esc(rot(v))}</option>`).join('')); }
+
+function pintarGeral() {
+  const per = D.periodos.find(p => p.p === $('#fPer').value);
+  const rs = linhasAtuais = linhas(), suf = rs.filter(r => r.suf);
+  $('#titulo').textContent = `Mediana da Câmara: ${fmt(per.m)} · ${rotulo(per.p)}`;
+  $('#nums').innerHTML = [
+    [rs.length, 'deputados no filtro'], [suf.length, 'com amostra suficiente'], [per.e, 'votações elegíveis no período'],
+    [suf.length ? fmt(mediana(suf.map(r => r.pond))) : '–', 'mediana do filtro (IAG ponderado)']
+  ].map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const cont = D.meta.faixas.map((_, k) => suf.filter(r => r.fx === k).length);
+  $('#dist').innerHTML = cont.map((n, k) => n ? `<div style="width:${100 * n / suf.length}%;background:${D.meta.cores[k]}" title="${esc(D.meta.faixas[k])}: ${n}">${n}</div>` : '').join('');
+  desenharPontos();
+  limite = 100; pintarTabela();
+}
+
+function pintarTabela() {
+  const rs = linhasAtuais.slice(0, limite);
+  $('#tab tbody').innerHTML = rs.map(r => `<tr data-id="${r.id}"><td><a href="#d-${r.id}">${esc(r.nome)}</a></td><td>${esc(r.part)}</td><td>${esc(r.uf)}</td>
+    <td class="n"><b>${fmt(r.pond)}</b></td><td class="n">${r.inf == null ? '' : fmt(r.inf) + '–' + fmt(r.sup)}</td><td class="n">${fmt(r.simp)}</td>
+    <td class="n">${fmt(r.pres)}</td><td>${faixaBadge(r.fx)}</td><td class="n">${r.n}</td><td class="av">${esc(r.av)}</td></tr>`).join('');
+  $('#mais').hidden = linhasAtuais.length <= limite;
+  $('#mais').textContent = `Mostrar mais (${linhasAtuais.length - limite} restantes)`;
+}
+
+function mediana(a) { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+const NS = 'http://www.w3.org/2000/svg';
+function desenharPontos() {
+  const svg = $('#pontos'), W = svg.clientWidth || 700, H = 340, m = {l: 34, r: 8, t: 10, b: 22};
+  const suf = linhasAtuais.filter(r => r.suf), n = suf.length;
+  const x = i => m.l + (W - m.l - m.r) * (n < 2 ? .5 : i / (n - 1)), y = v => m.t + (H - m.t - m.b) * (1 - v / 100);
+  let s = [0, 25, 50, 75, 100].map(v => `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+  s += D.meta.cortes.map(c => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(c)}" y2="${y(c)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>`).join('');
+  const r = n > 300 ? 2.2 : n > 80 ? 3 : 4.5;
+  s += suf.map((d, i) => `<g data-id="${d.id}" style="cursor:pointer"><title>${esc(d.nome)} (${esc(d.part)}-${esc(d.uf)}): ${fmt(d.pond)} [${fmt(d.inf)}–${fmt(d.sup)}]</title>
+    <line x1="${x(i)}" x2="${x(i)}" y1="${y(d.inf)}" y2="${y(d.sup)}" stroke="${D.meta.cores[d.fx]}" stroke-opacity=".45"/>
+    <circle cx="${x(i)}" cy="${y(d.pond)}" r="${r}" fill="${D.meta.cores[d.fx]}"/></g>`).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.color = 'var(--ink)'; svg.innerHTML = s;
+}
+
+function abrirFicha(id) {
+  const k = porId.get(id); if (k == null) return;
+  const dep = D.deputados[k], per = $('#fPer').value;
+  const v = D.valores[per].find(x => x[0] === k);
+  $('#geral').hidden = true; $('#ficha').hidden = false; window.scrollTo(0, 0);
+  $('#fNomeDep').textContent = `${dep[1]} · ${dep[2]}-${dep[3]}`;
+  let h = '';
+  if (!v) h = `<p class="aviso">Sem votações elegíveis em ${esc(rotulo(per))}.</p>`;
+  else if (!v[8]) h = `<p class="aviso">Sem nota em ${esc(rotulo(per))}: votou em ${v[6]} votações elegíveis, abaixo do mínimo de ${D.meta.amostra_minima} (ou 25% das elegíveis).</p>`;
+  else {
+    const pm = D.periodos.find(p => p.p === per).m;
+    h = `<p style="margin:10px 0">${faixaBadge(v[7])} <span class="nota">${esc(rotulo(per))}</span></p>
+      <div class="nums">${[[fmt(v[1]), `IAG ponderado (${v[1] >= pm ? '+' : ''}${fmt(v[1] - pm)} vs. mediana)`], [fmt(v[2]), 'IAG simples'], [fmt(v[3]), 'presença na posição'], [v[6], 'votações elegíveis em que votou']]
+        .map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>
+      <p class="nota">Intervalo de 95%: ${fmt(v[4])} a ${fmt(v[5])}.${v[9] ? ' Aviso: a faixa muda com outro peso para os requerimentos (validação).' : ''}</p>`;
+  }
+  $('#fCorpo').innerHTML = h;
+  desenharSerie(k);
+  const tr = D.trocas.filter(t => t[0] === k);
+  $('#fTrocas').innerHTML = tr.length ? `<h3 style="margin-top:22px">Trocas de partido</h3><div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>De</th><th>Para</th><th>IAG antes (votações)</th><th>IAG depois (votações)</th></tr></thead><tbody>${
+    tr.map(t => `<tr><td>${dataBR(t[1])}</td><td>${esc(t[2])}</td><td>${esc(t[3])}</td><td class="n">${fmt(t[5])} (${t[4]})</td><td class="n">${fmt(t[7])} (${t[6]})</td></tr>`).join('')}</tbody></table></div>` : '';
+  const p = D.periodos.find(x => x.p === per);
+  const dv = (D.divergencias[k] || []).map(([vi, vo]) => [D.votacoes[vi], vo]).filter(([q]) => q[0] >= p.i && q[0] <= p.f)
+    .sort((a, b) => b[0][8] - a[0][8] || b[0][0].localeCompare(a[0][0]));
+  $('#divTit').textContent = `Votações em que divergiu do governo · ${rotulo(per)} · ${dv.length}, mais disputadas primeiro`;
+  $('#tabDiv tbody').innerHTML = dv.slice(0, 60).map(([q, vo]) => `<tr><td>${dataBR(q[0])}</td><td>${esc(q[1])}</td><td>${esc(q[2])}</td><td>${VOTO[q[3]] || esc(q[3])}</td>
+    <td>${VOTO[D.meta.votos[vo]] || ''}</td><td class="n">${q[4] ?? ''} × ${q[5] ?? ''}</td><td class="n">${fmt(q[8], 2)}</td>
+    <td><a href="${q[6] ? 'https://www.camara.leg.br/evento-legislativo/' + q[6] : 'https://dadosabertos.camara.leg.br/api/v2/votacoes/' + encodeURIComponent(q[7])}">abrir</a></td></tr>`).join('')
+    || '<tr><td colspan="8">Nenhuma divergência no período.</td></tr>';
+}
+
+function desenharSerie(k) {
+  const svg = $('#serie'), W = svg.clientWidth || 700, H = 300, m = {l: 34, r: 10, t: 12, b: 26};
+  const moveis = D.periodos.filter(p => p.t === 'movel');
+  const t0 = Date.parse(moveis[0].f), t1 = Date.parse(moveis[moveis.length - 1].f);
+  const x = d => m.l + (W - m.l - m.r) * (Date.parse(d) - t0) / (t1 - t0 || 1), y = v => m.t + (H - m.t - m.b) * (1 - v / 100);
+  const dep = D.deputados[k];
+  const pts = moveis.map(p => { const v = D.valores[p.p].find(z => z[0] === k); return {f: p.f, cam: p.m, dep: v && v[8] ? v[1] : null, part: D.medianas_partido[p.p][(v && v[10]) || dep[2]] ?? null}; });
+  const linha = (campo, cor, w) => { let d = '', on = false; for (const q of pts) { if (q[campo] == null) { on = false; continue; } d += (on ? 'L' : 'M') + x(q.f).toFixed(1) + ' ' + y(q[campo]).toFixed(1); on = true; } return `<path d="${d}" fill="none" stroke="${cor}" stroke-width="${w}"/>`; };
+  let s = [0, 25, 50, 75, 100].map(v => `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text><line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".08"/>`).join('');
+  s += D.ministros.filter(z => z[0] === k).map(z => { const a = Math.max(x(z[1]), m.l), b = Math.min(x(z[2] || moveis[moveis.length - 1].f), W - m.r); return b > a ? `<rect x="${a}" y="${m.t}" width="${b - a}" height="${H - m.t - m.b}" fill="#8c510a" fill-opacity=".14"><title>Ministro de ${dataBR(z[1])} a ${dataBR(z[2]) || 'hoje'}</title></rect>` : ''; }).join('');
+  s += D.trocas.filter(t => t[0] === k).map(t => `<line x1="${x(t[1])}" x2="${x(t[1])}" y1="${m.t}" y2="${H - m.b}" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="4 3"/><text x="${x(t[1]) + 4}" y="${m.t + 12}">${esc(t[2])} → ${esc(t[3])}</text>`).join('');
+  s += linha('cam', '#a6a6a6', 2) + linha('part', '#5ab4ac', 2) + linha('dep', 'currentColor', 2.6);
+  s += pts.filter(q => q.dep != null).map(q => `<circle cx="${x(q.f)}" cy="${y(q.dep)}" r="2.6" fill="currentColor"><title>${dataBR(q.f)}: ${fmt(q.dep)}</title></circle>`).join('');
+  const anos = [...new Set(moveis.map(p => p.f.slice(0, 4)))];
+  s += anos.map(a => { const d = a + '-01-31'; return Date.parse(d) >= t0 ? `<text x="${x(d)}" y="${H - 6}" text-anchor="middle">jan/${a}</text>` : ''; }).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.color = 'var(--ink)'; svg.innerHTML = s;
+  $('#serieLeg').innerHTML = `<span><i style="background:var(--ink)"></i>deputado</span><span><i style="background:#5ab4ac"></i>mediana do partido atual (${esc(dep[2])})</span><span><i style="background:#a6a6a6"></i>mediana da Câmara</span>`
+    + (D.ministros.some(z => z[0] === k) ? '<span><i style="background:#8c510a;opacity:.35;border-radius:2px"></i>período como ministro</span>' : '')
+    + (D.trocas.some(t => t[0] === k) ? '<span>tracejado: troca de partido</span>' : '') + '<span>pontos só com amostra suficiente</span>';
+}
+
+function rota() {
+  const h = location.hash.match(/^#d-(\d+)$/);
+  if (h) abrirFicha(+h[1]); else { $('#ficha').hidden = true; $('#geral').hidden = false; }
+}
+
+function iniciar(dados) {
+  D = dados; porId = new Map(D.deputados.map((d, k) => [d[0], k]));
+  const ord = [...D.periodos.filter(p => p.p === 'legislatura'), ...D.periodos.filter(p => p.t === 'ano').reverse(), ...D.periodos.filter(p => p.t === 'movel').reverse()];
+  opcoes($('#fPer'), ord.map(p => p.p), rotulo);
+  opcoes($('#fPart'), [...new Set(D.valores.legislatura.map(v => v[10]).filter(Boolean))].sort());
+  opcoes($('#fUf'), [...new Set(D.deputados.map(d => d[3]))].sort());
+  D.meta.faixas.forEach((f, k) => $('#fFx').insertAdjacentHTML('beforeend', `<option value="${k}">${esc(f)}</option>`));
+  const c = D.meta.cortes;
+  $('#leg').innerHTML = D.meta.faixas.map((f, k) => `<span><i style="background:${D.meta.cores[k]}"></i>${esc(f)} ${k === 0 ? '< ' + fmt(c[0]) : k === c.length ? '≥ ' + fmt(c[k - 1]) : fmt(c[k - 1]) + ' a ' + fmt(c[k])}</span>`).join('');
+  $('#rodape').innerHTML = `Dados abertos da Câmara dos Deputados. Última votação na base: ${dataBR(D.meta.ultima_votacao)}; última carga: ${dataBR(D.meta.ultima_carga)}. Parâmetros versão ${esc(D.meta.versao)}. <a href="${esc(D.meta.nota)}">Nota metodológica</a>. Sem nota quando o deputado votou em menos de ${D.meta.amostra_minima} votações elegíveis (ou 25% delas).`;
+  for (const id of ['#fPer', '#fPart', '#fUf', '#fFx', '#fInsuf']) $(id).addEventListener('change', () => { if (location.hash.startsWith('#d-')) rota(); pintarGeral(); });
+  $('#fNome').addEventListener('input', pintarGeral);
+  $('#mais').addEventListener('click', () => { limite += 200; pintarTabela(); });
+  $('#tab').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr && !e.target.closest('a')) location.hash = 'd-' + tr.dataset.id; });
+  $('#pontos').addEventListener('click', e => { const g = e.target.closest('g[data-id]'); if (g) location.hash = 'd-' + g.dataset.id; });
+  window.addEventListener('hashchange', rota);
+  const ro = new ResizeObserver(() => { if (!$('#geral').hidden) desenharPontos(); else { const h = location.hash.match(/^#d-(\d+)$/); if (h) desenharSerie(porId.get(+h[1])); } });
+  ro.observe(document.body);
+  $('#carregando').remove();
+  pintarGeral(); rota();
+}
+
+(async () => {
+  try {
+    const r = await fetch('dados.json'); const leitor = r.body.getReader(); const partes = []; let n = 0;
+    for (;;) { const {done, value} = await leitor.read(); if (done) break; partes.push(value); n += value.length; $('#carregando').textContent = `Carregando os dados… ${(n / 1048576).toFixed(1).replace('.', ',')} MB`; }
+    const b = new Uint8Array(n); let o = 0; for (const p of partes) { b.set(p, o); o += p.length; }
+    iniciar(JSON.parse(new TextDecoder().decode(b)));
+  } catch (e) { $('#carregando').textContent = 'Não foi possível carregar os dados: ' + e.message; }
+})();
+}
+</script>
+</body>
+</html>

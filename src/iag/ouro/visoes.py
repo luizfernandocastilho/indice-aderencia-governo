@@ -1,8 +1,8 @@
 """Visões da camada ouro para o painel (T08).
 
 O painel lê só o esquema ouro com o usuário iag_leitor. Estas visões trazem da
-prata o que a ficha do deputado precisa: detalhes das votações, períodos como
-ministro e a data da última atualização.
+prata (e da bronze da API) o que a ficha do deputado precisa: detalhes das votações,
+períodos como ministro, a foto oficial e a data da última atualização.
 """
 
 from sqlalchemy import Engine, text
@@ -19,6 +19,14 @@ VISOES = {
     "painel_ministros": """
         SELECT id_deputado, nome_parlamentar, partido, inicio::date AS inicio, fim::date AS fim
         FROM prata.ministros
+    """,
+    # Foto oficial de cada deputado (campo urlFoto da API da Câmara, /deputados?idLegislatura=57)
+    "painel_fotos": """
+        SELECT DISTINCT ON ((d->>'id')::bigint)
+               (d->>'id')::bigint AS id_deputado, d->>'urlFoto' AS url_foto
+        FROM bronze.api_deputados, jsonb_array_elements(resposta->'dados') d
+        WHERE coalesce(d->>'urlFoto', '') <> ''
+        ORDER BY (d->>'id')::bigint, (d->>'idLegislatura')::int DESC NULLS LAST
     """,
     "painel_atualizacao": """
         SELECT (SELECT max(data) FROM ouro.deputado_votacao) AS ultima_votacao,

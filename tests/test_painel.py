@@ -38,3 +38,7 @@ def test_estatico_monta_dados():
     assert m["meta"]["cortes"] == [24.7, 50.2, 71.8, 87.6]
     leg = m["valores"]["legislatura"]
     assert all(v[1] is not None for v in leg if v[8])
+    # foto oficial (urlFoto da API) à esquerda do nome: quase todos têm
+    com_foto = [dep for dep in m["deputados"] if dep[4]]
+    assert len(com_foto) >= 0.95 * len(m["deputados"])
+    assert all(dep[4].startswith("https://www.camara.leg.br/") for dep in com_foto)

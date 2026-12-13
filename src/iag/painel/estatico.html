@@ -45,11 +45,15 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--zone)}
 .av{font-size:13px;color:var(--mute)}
 .mais{margin:14px 0;min-height:44px;padding:0 18px;font:600 15px Inter,sans-serif;border-radius:6px;border:1px solid var(--line);background:var(--zone);color:var(--ink);cursor:pointer}
 .ficha{background:var(--zone)}
-.ficha .cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;justify-content:space-between}
+.ficha .cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
 .voltar{font-size:15px}
 .aviso{border-left:4px solid #d8b365;padding:8px 12px;background:var(--bg);margin:12px 0}
 .nota{font-size:13px;color:var(--mute)}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.dep{display:inline-flex;align-items:center;gap:10px;text-decoration:none}.dep span{text-decoration:underline}
+.foto{flex:none;width:32px;height:42px;object-fit:cover;object-position:top;border-radius:4px;background:var(--line)}
+.foto.g{width:72px;height:96px;border-radius:6px}
+.fcab{display:flex;align-items:center;gap:16px}
 [hidden]{display:none!important}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -109,6 +113,8 @@ const rotulo = p => p === 'legislatura' ? 'Legislatura (fev/2023 a dez/2026)' : 
 const VOTO = {SIM: 'Sim', NAO: 'Não', ABSTENCAO: 'Abstenção', OBSTRUCAO: 'Obstrução'};
 let D, porId, limite = 100, linhasAtuais = [];
 
+function foto(url, grande) { return url ? `<img class="foto${grande ? ' g' : ''}" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : `<span class="foto${grande ? ' g' : ''}" aria-hidden="true"></span>`; }
+
 function faixaBadge(k) { return k < 0 ? '' : `<span class="fx" style="background:${D.meta.cores[k]}">${esc(D.meta.faixas[k])}</span>`; }
 
 function linhas() {
@@ -118,7 +124,7 @@ function linhas() {
     const dep = D.deputados[v[0]];
     const av = !v[8] ? `amostra insuficiente: votou em ${v[6]} votações elegíveis` :
       v[9] ? 'faixa muda com outro peso para os requerimentos' : '';
-    return {k: v[0], id: dep[0], nome: dep[1], part: v[10] || dep[2], uf: dep[3], pond: v[8] ? v[1] : null, simp: v[8] ? v[2] : null,
+    return {k: v[0], id: dep[0], nome: dep[1], foto: dep[4], part: v[10] || dep[2], uf: dep[3], pond: v[8] ? v[1] : null, simp: v[8] ? v[2] : null,
             pres: v[8] ? v[3] : null, inf: v[8] ? v[4] : null, sup: v[8] ? v[5] : null, n: v[6], fx: v[7], suf: v[8], av};
   }).filter(r => (!part || r.part === part) && (!uf || r.uf === uf) && (fx === '' || r.fx === +fx) && (insuf || r.suf)
        && (!nome || r.nome.toLowerCase().includes(nome)))
@@ -143,7 +149,7 @@ function pintarGeral() {
 
 function pintarTabela() {
   const rs = linhasAtuais.slice(0, limite);
-  $('#tab tbody').innerHTML = rs.map(r => `<tr data-id="${r.id}"><td><a href="#d-${r.id}">${esc(r.nome)}</a></td><td>${esc(r.part)}</td><td>${esc(r.uf)}</td>
+  $('#tab tbody').innerHTML = rs.map(r => `<tr data-id="${r.id}"><td><a class="dep" href="#d-${r.id}">${foto(r.foto)}<span>${esc(r.nome)}</span></a></td><td>${esc(r.part)}</td><td>${esc(r.uf)}</td>
     <td class="n"><b>${fmt(r.pond)}</b></td><td class="n">${r.inf == null ? '' : fmt(r.inf) + '–' + fmt(r.sup)}</td><td class="n">${fmt(r.simp)}</td>
     <td class="n">${fmt(r.pres)}</td><td>${faixaBadge(r.fx)}</td><td class="n">${r.n}</td><td class="av">${esc(r.av)}</td></tr>`).join('');
   $('#mais').hidden = linhasAtuais.length <= limite;
@@ -171,7 +177,7 @@ function abrirFicha(id) {
   const dep = D.deputados[k], per = $('#fPer').value;
   const v = D.valores[per].find(x => x[0] === k);
   $('#geral').hidden = true; $('#ficha').hidden = false; window.scrollTo(0, 0);
-  $('#fNomeDep').textContent = `${dep[1]} · ${dep[2]}-${dep[3]}`;
+  $('#fNomeDep').innerHTML = `<span class="fcab">${foto(dep[4], true)}<span>${esc(dep[1])} · ${esc(dep[2])}-${esc(dep[3])}</span></span>`;
   let h = '';
   if (!v) h = `<p class="aviso">Sem votações elegíveis em ${esc(rotulo(per))}.</p>`;
   else if (!v[8]) h = `<p class="aviso">Sem nota em ${esc(rotulo(per))}: votou em ${v[6]} votações elegíveis, abaixo do mínimo de ${D.meta.amostra_minima} (ou 25% das elegíveis).</p>`;

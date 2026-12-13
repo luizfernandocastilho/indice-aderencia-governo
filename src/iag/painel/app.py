@@ -149,10 +149,11 @@ with aba_geral:
     mostrar = f.assign(
         intervalo=[f"{_fmt(a)}–{_fmt(b)}" if pd.notna(a) else "" for a, b in zip(f["ic_inf"], f["ic_sup"])]
     )[
-        ["nome_parlamentar", "partido_atual", "uf", "iag_ponderado", "intervalo", "iag_simples",
+        ["url_foto", "nome_parlamentar", "partido_atual", "uf", "iag_ponderado", "intervalo", "iag_simples",
          "presenca_posicao", "faixa", "n_votacoes", "avisos"]
     ].rename(
         columns={
+            "url_foto": "Foto",
             "nome_parlamentar": "Deputado",
             "partido_atual": "Partido",
             "uf": "UF",
@@ -170,13 +171,14 @@ with aba_geral:
         hide_index=True,
         width="stretch",
         column_config={
+            "Foto": st.column_config.ImageColumn("Foto", width="small"),
             "IAG ponderado": st.column_config.NumberColumn(format="%.1f"),
             "IAG simples": st.column_config.NumberColumn(format="%.1f"),
             "Presença na posição": st.column_config.NumberColumn(format="%.1f"),
         },
     )
     st.download_button(
-        "Baixar esta tabela (CSV)", mostrar.to_csv(index=False).encode("utf-8"), f"iag-{periodo}.csv", "text/csv"
+        "Baixar esta tabela (CSV)", mostrar.drop(columns="Foto").to_csv(index=False).encode("utf-8"), f"iag-{periodo}.csv", "text/csv"
     )
 
 # --------------------------------------------------------------------------- ficha
@@ -193,7 +195,10 @@ with aba_ficha:
     )
     linha = t[t["id_deputado"] == escolha].iloc[0]
     eng = _engine()
-    st.subheader(f"{linha['nome_parlamentar']} · {linha['partido_atual']}-{linha['uf']}")
+    col_foto, col_nome = st.columns([1, 9], vertical_alignment="center")
+    if isinstance(linha.get("url_foto"), str) and linha["url_foto"]:
+        col_foto.image(linha["url_foto"], width=90)
+    col_nome.subheader(f"{linha['nome_parlamentar']} · {linha['partido_atual']}-{linha['uf']}")
     if not linha["amostra_suficiente"]:
         st.warning(f"Sem nota em {_rotulo(periodo)}: {linha['avisos']}.")
     else:

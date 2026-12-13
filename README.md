@@ -90,7 +90,7 @@ dados/            # dados brutos e saídas (fora do Git), inclusive dados/public
 3. Se nenhum arquivo de votações mudou (o caso do recesso, de 23/12 a 1/2), registra "sem_mudancas" e para.
 4. Se mudou, refaz prata (com nova coleta na API de deputados, líderes, histórico e tramitações), ouro, o índice e a sensibilidade. **As faixas não são recalculadas:** os cortes vêm de `parametros.CORTES_FAIXAS` e `ouro.parametros`.
 5. Roda os testes. Se algum falhar, **não publica**, registra "falha" e avisa: notificação do macOS e resumo da tarefa agendada.
-6. Publica a base aberta em `dados/publicacao/atual` (versão `1.0+AAAAMMDD`; nunca sobrescreve uma versão lançada) e o painel estático em `dados/publicacao/painel`. A tarefa agendada copia os arquivos para a pasta do projeto e republica o painel.
+6. Publica a base aberta em `dados/publicacao/atual` (versão `1.0+AAAAMMDD`; nunca sobrescreve uma versão lançada) e o painel estático em `dados/publicacao/painel`. A tarefa agendada republica o painel; a base fica só no computador até virar uma release.
 
 **Registros.** Ficam em `dados/rotina/`:
 
@@ -105,7 +105,7 @@ dados/            # dados brutos e saídas (fora do Git), inclusive dados/public
 - o marcador `dados/rotina/CONGELADO.json`, que impede qualquer nova execução;
 - a desativação da tarefa semanal.
 
-Depois disso, a tarefa copia a versão final para `iag/publicacao/final/` do projeto e aponta o painel e a nota para ela.
+Depois disso, a tarefa republica o painel e lembra de copiar a versão final para `iag/publicacao/final/` do projeto (a cópia é manual) e de publicá-la como release.
 
 A rotina de segunda, 1/2/2027 (6h), já roda como congelamento, porque a data chegou. A tarefa das 8h encontra a versão congelada e cuida da publicação e do desligamento.
 

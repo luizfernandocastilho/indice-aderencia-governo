@@ -41,11 +41,11 @@ _HERANCA = re.compile(r"\s*\(EX-PARLAMENTAR\s+([^,)]+).*$", re.IGNORECASE | re.D
 
 
 def normalizar(nome: str | None) -> str:
-    """Maiúsculas, sem acentos nem pontuação, espaços únicos."""
+    """Maiúsculas, sem acentos nem pontuação, espaços únicos e sem o prefixo "DEP."."""
     if not isinstance(nome, str):
         return ""
     ascii_ = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode().upper()
-    return " ".join(re.sub(r"[^A-Z0-9]+", " ", ascii_).split())
+    return " ".join(re.sub(r"[^A-Z0-9]+", " ", ascii_).split()).removeprefix("DEP ")
 
 
 def separar_heranca(nome: str) -> tuple[str, str]:

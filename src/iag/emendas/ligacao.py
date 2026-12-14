@@ -1,7 +1,7 @@
 """Ligação do autor da emenda (CGU) ao id do deputado na Câmara.
 
 Chave do autor: código + nome, porque o mesmo código pode ter mais de um nome (herança de emendas,
-mudança de nome). Regras, em ordem: nome parlamentar; nome civil; UF das emendas para desempatar.
+mudança de nome). A tabela versionada ligacao_manual.csv vem antes de tudo. Depois, em ordem: nome parlamentar; nome civil; UF das emendas para desempatar.
 Trava: quem só tem emendas de 2023 (orçamento emendado em 2022) não pode ser deputado cuja primeira
 legislatura é a 57ª; nesse caso o nome igual é de outra pessoa ou de outro cargo.
 """
@@ -15,6 +15,7 @@ import pandas as pd
 
 from iag.emendas.comum import BRUTOS, normalizar, separar_heranca
 
+MANUAL = Path(__file__).with_name("ligacao_manual.csv")
 COLUNAS = ["codigo_autor", "nome_autor", "id_deputado", "nome_deputado", "uf", "metodo", "candidatos",
            "tipo_autor", "herdada_de", "uf_emendas", "anos", "observacao"]
 
@@ -51,6 +52,11 @@ def ler_senadores(pasta: Path = BRUTOS / "senado") -> pd.DataFrame:
     return pd.DataFrame(linhas, columns=["nome", "nome_civil", "uf"]).drop_duplicates()
 
 
+def ler_manual(caminho: Path = MANUAL) -> pd.DataFrame:
+    """Ligações decididas à mão, cada uma com a justificativa."""
+    return pd.read_csv(caminho, dtype={"codigo_autor": str}, keep_default_na=False)
+
+
 def autores(emendas: pd.DataFrame) -> pd.DataFrame:
     """Um registro por código + nome, com a UF mais frequente das emendas e os anos."""
     def uf_frequente(ufs: pd.Series) -> str:
@@ -69,8 +75,9 @@ def _indice(df: pd.DataFrame, coluna: str, valor: str) -> dict[str, set]:
     return indice
 
 
-def ligar(tabela: pd.DataFrame, deputados: pd.DataFrame, senadores: pd.DataFrame) -> pd.DataFrame:
-    """Aplica as regras a cada autor (colunas codigo_autor, nome_autor, uf_emendas, anos)."""
+def ligar(tabela: pd.DataFrame, deputados: pd.DataFrame, senadores: pd.DataFrame,
+          manual: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Aplica a tabela manual e depois as regras a cada autor (codigo_autor, nome_autor, uf_emendas, anos)."""
     por_nome = _indice(deputados, "nome", "id_deputado")
     por_civil = _indice(deputados, "nome_civil", "id_deputado")
     cadastro = deputados.drop_duplicates("id_deputado").set_index("id_deputado")
@@ -78,6 +85,13 @@ def ligar(tabela: pd.DataFrame, deputados: pd.DataFrame, senadores: pd.DataFrame
     for coluna in ("nome", "nome_civil"):
         for nome, ufs in _indice(senadores, coluna, "uf").items():
             senado.setdefault(nome, set()).update(ufs)
+
+    manuais = {}
+    if manual is not None:
+        fora = sorted(set(manual["id_deputado"]) - set(cadastro.index))
+        if fora:
+            raise ValueError(f"ligacao_manual.csv tem id que não é de deputado da 57ª: {fora}")
+        manuais = {(m.codigo_autor, normalizar(m.nome_autor)): m.id_deputado for m in manual.itertuples()}
 
     def descrever(ids) -> str:
         return "; ".join(f"{i} {cadastro.loc[i, 'nome']} ({cadastro.loc[i, 'uf']})" for i in sorted(ids))
@@ -88,8 +102,11 @@ def ligar(tabela: pd.DataFrame, deputados: pd.DataFrame, senadores: pd.DataFrame
         chave = normalizar(limpo)
         metodo = "nome_parlamentar" if chave in por_nome else "nome_civil"
         ids = por_nome.get(chave) or por_civil.get(chave) or set()
+        na_mao = manuais.get((a.codigo_autor, normalizar(a.nome_autor)))
+        if na_mao is not None:
+            ids, metodo = {na_mao}, "manual"
         candidatos, observacao, escolhido = descrever(ids), "", None
-        if set(a.anos) == {2023}:
+        if set(a.anos) == {2023} and na_mao is None:
             barrados = {i for i in ids if cadastro.loc[i, "leg_inicial"] >= 57}
             if barrados:
                 observacao = "nome igual ao de deputado que só estreou na 57ª; emenda de 2023 foi escrita em 2022"

@@ -43,11 +43,12 @@ def por_autor_ano(planos: pd.DataFrame) -> pd.DataFrame:
     return r.round({"valor_planos": 2, "valor_sem_impedidos": 2})
 
 
-def ligar(resumo: pd.DataFrame, deputados: pd.DataFrame, senadores: pd.DataFrame) -> pd.DataFrame:
+def ligar(resumo: pd.DataFrame, deputados: pd.DataFrame, senadores: pd.DataFrame,
+          manual: pd.DataFrame | None = None) -> pd.DataFrame:
     """Liga pelo nome, com as mesmas regras da CGU. Sem UF de apoio: aqui não há nomes repetidos."""
     nomes = resumo.groupby(["codigo_autor", "nome_autor"])["ano"].agg(lambda a: tuple(sorted(set(a))))
     tabela = nomes.rename("anos").reset_index().assign(uf_emendas="")
-    ligados = ligacao.ligar(tabela, deputados, senadores)
+    ligados = ligacao.ligar(tabela, deputados, senadores, manual)
     return resumo.merge(ligados[["codigo_autor", "nome_autor", "id_deputado", "nome_deputado", "uf", "tipo_autor"]],
                         on=["codigo_autor", "nome_autor"], how="left", validate="many_to_one")
 

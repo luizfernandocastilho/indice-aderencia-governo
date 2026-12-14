@@ -21,9 +21,10 @@ def principal() -> None:
     emendas = comum.ler_cgu()
     deputados, cadastro = ligacao.ler_deputados()
     senadores = ligacao.ler_senadores()
+    manual = ligacao.ler_manual()
 
     log.info("ligação dos autores")
-    tabela = ligacao.ligar(ligacao.autores(emendas), deputados, senadores)
+    tabela = ligacao.ligar(ligacao.autores(emendas), deputados, senadores, manual)
     tabela = ligacao.sugerir(tabela, deputados, cadastro)
     revisar = ligacao.para_revisar(tabela, emendas)
     comum.gravar(tabela, "ligacao_autores.csv")
@@ -55,7 +56,7 @@ def principal() -> None:
         mostrar(f"Totais dos deputados ligados, R$ mi: {nome}", (t / 1e6).round(4))
 
     log.info("Transferegov")
-    planos = transferegov.ligar(transferegov.por_autor_ano(transferegov.ler()), deputados, senadores)
+    planos = transferegov.ligar(transferegov.por_autor_ano(transferegov.ler()), deputados, senadores, manual)
     conferencia = transferegov.conferir(planos, emendas)
     comum.gravar(planos, "transferegov_autor_ano.csv")
     comum.gravar(conferencia, "conferencia_cgu_transferegov.csv")

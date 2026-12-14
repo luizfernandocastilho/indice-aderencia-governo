@@ -15,6 +15,9 @@ ESP = comum.TIPO_ESPECIAL
     ("  José  D'Ávila-Neto ", "JOSE D AVILA NETO"),
     ("FAUSTO SANTOS JR.", "FAUSTO SANTOS JR"),
     ("Átila Lira", "ATILA LIRA"),
+    ("DEP. ROSEANA SARNEY", "ROSEANA SARNEY"),
+    ("DEP JOSIVALDO JP", "JOSIVALDO JP"),
+    ("DEPIERI NETO", "DEPIERI NETO"),
     (None, ""),
 ])
 def test_normalizar_nome(bruto, esperado):
@@ -79,6 +82,29 @@ def test_estreante_da_57_nao_recebe_emenda_escrita_em_2022():
 def test_herdada_liga_ao_herdeiro_e_guarda_o_ex():
     r = _ligar("ZE ADRIANO (EX-PARLAMENTAR GERLEN DINIZ, NOS TERMOS ART. 78)", "AC", (2025,))
     assert (r.id_deputado, r.herdada_de) == (2, "GERLEN DINIZ")
+
+
+def _manual(id_deputado):
+    return pd.DataFrame([("10", "CAPITAO BIA", id_deputado, "mesmo código")],
+                        columns=["codigo_autor", "nome_autor", "id_deputado", "justificativa"])
+
+
+def test_ligacao_manual_vem_antes_das_regras():
+    tabela = _autores(("10", "Capitão Bia", "", (2024,)), ("11", "CAPITAO BIA", "", (2024,)))
+    r = ligacao.ligar(tabela, DEPUTADOS, SENADORES, _manual(5))
+    assert (r.id_deputado[0], r.metodo[0], r.tipo_autor[0]) == (5, "manual", "deputado")
+    assert pd.isna(r.id_deputado[1])  # a chave é código + nome
+
+
+def test_ligacao_manual_recusa_id_fora_da_legislatura():
+    with pytest.raises(ValueError, match="999"):
+        ligacao.ligar(_autores(("10", "CAPITAO BIA", "", (2024,))), DEPUTADOS, SENADORES, _manual(999))
+
+
+def test_tabela_manual_versionada_esta_completa():
+    manual = ligacao.ler_manual()
+    assert len(manual) and not manual.duplicated(["codigo_autor", "nome_autor"]).any()
+    assert (manual["justificativa"].str.len() > 0).all()
 
 
 def _emenda(codigo, tipo, empenhado, pago, rap=0.0, herdada="", uf="SP", municipio="Santos",

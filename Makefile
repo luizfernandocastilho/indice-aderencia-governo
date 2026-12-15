@@ -5,7 +5,7 @@ COMPOSE := docker compose
 # por isso o pacote é achado via PYTHONPATH.
 export PYTHONPATH := $(CURDIR)/src
 
-.PHONY: setup env banco esperar-banco esquemas ingest transform calc faixas validate app painel-estatico pages publicar conferir rotina congelar test parar
+.PHONY: setup env banco esperar-banco esquemas ingest transform calc faixas validate app painel-estatico pages publicar conferir rotina congelar emendas test parar
 
 ## setup: cria o .env (se faltar), instala Python 3.12 e dependências e sobe o banco
 setup: env
@@ -73,6 +73,9 @@ congelar:  ## carga final e versão congelada em dados/publicacao/final (a parti
 
 conferir:  ## confere 5 deputados sorteados entre base aberta, painel e recálculo
 	$(UV) run python -m iag.publicacao.conferencia
+
+emendas:  ## módulo de emendas (dados brutos: scripts/baixar_emendas.sh); saídas em dados/emendas
+	$(UV) run python -m iag.emendas
 
 ## test: roda os testes (os marcados "banco" precisam do PostgreSQL de pé)
 test:

@@ -48,7 +48,8 @@ def montar(painel: dict, pasta: Path = SAIDA, arquivo_cgu: Path = ARQUIVO_CGU) -
 
     valores[periodo]: [k, IEE, esperado, relativo, faixa (-1 = sem nota), nota (1/0), nº emendas,
         empenhado, pago no ano, restos a pagar pagos, % Pix, mês da metade do pago, nº municípios,
-        % no maior município, maior município, % entidades privadas, % via banco mandatário]
+        % no maior município, maior município, % entidades privadas, % via banco mandatário,
+        dias até a ordem bancária nas emendas Pix (mediana ponderada), % do Pix com ordem em até 30 dias]
     anos[k]: [ano, nº emendas, empenhado, pago no ano, restos a pagar pagos, nº herdadas,
         empenhado herdado, pago herdado], de 2023 a 2026 (valores em R$ mi)
     iag[k]: [IAG ponderado da legislatura, faixa do IAG] (só amostra suficiente no IAG)
@@ -81,7 +82,8 @@ def montar(painel: dict, pasta: Path = SAIDA, arquivo_cgu: Path = ARQUIVO_CGU) -
             None if pd.isna(r.mes_metade_pago) else int(r.mes_metade_pago),
             None if pd.isna(r.n_municipios) else int(r.n_municipios), _num(r.pct_maior_municipio),
             r.maior_municipio if isinstance(r.maior_municipio, str) else "", _num(r.pct_privadas),
-            _num(r.pct_intermediario),
+            _num(r.pct_intermediario), _num(getattr(r, "dias_pix_mediana", None), 0),
+            _num(getattr(r, "pct_pix_ate_30_dias", None)),
         ] for r in g.itertuples()]
         suf = g[g["amostra_suficiente"]]
         periodos.append({"p": per, "provisorio": bool(g["provisorio"].any()), "cota": _mi(g["cota"].max()),

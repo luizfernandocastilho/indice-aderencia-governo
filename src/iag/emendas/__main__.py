@@ -5,7 +5,7 @@ import shutil
 
 import pandas as pd
 
-from iag.emendas import comum, cruzamento, iee, indicadores, ligacao, transferegov
+from iag.emendas import comum, cruzamento, iee, indicadores, ligacao, transferegov, velocidade
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("iag.emendas")
@@ -58,11 +58,13 @@ def principal() -> None:
     log.info("IEE (proposta E02)")
     tabela_iee = iee.calcular(dados).merge(iee.destino(iee.ler_favorecidos(), tabela),
                                             on=["id_deputado", "periodo"], how="left")
+    tabela_iee = tabela_iee.merge(velocidade.por_deputado(velocidade.pagamentos_pix(), dados),
+                                  on=["id_deputado", "periodo"], how="left")
     comum.gravar(tabela_iee, "iee_deputado.csv")
     mostrar("IEE por período", tabela_iee.groupby("periodo").agg(
         deputados=("id_deputado", "size"), com_nota=("amostra_suficiente", "sum"), iee_mediano=("iee", "median"),
         relativo_mediano=("iee_relativo", "median"), mes_metade_mediano=("mes_metade_pago", "median"),
-        pct_pix_mediano=("pct_pix", "median")).round(2))
+        pct_pix_mediano=("pct_pix", "median"), dias_pix_mediano=("dias_pix_mediana", "median")).round(2))
     mostrar("Deputados por faixa do IEE", pd.crosstab(tabela_iee["periodo"], tabela_iee["faixa"]))
 
     log.info("Transferegov")

@@ -58,6 +58,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 .foto.g{width:72px;height:96px;border-radius:6px}
 .fcab{display:flex;align-items:center;gap:16px}
 [hidden]{display:none!important}
+.ord{display:inline-grid;gap:4px;font-size:13px;color:var(--mute);margin-top:18px}.ord select{background:var(--zone);color:var(--ink);border-color:var(--line)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -89,10 +90,20 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   <h2 style="margin-top:28px">Deputados do maior para o menor IEE</h2>
   <p class="nota">Ponto: IEE. Traço cinza: IEE esperado para a mesma composição de ações. Tracejado: limites das faixas. Toque num ponto ou numa linha da tabela para abrir a ficha.</p>
   <svg id="pontos" height="340" role="img" aria-label="IEE e IEE esperado por deputado"></svg>
-  <div class="scroll" style="margin-top:18px"><table class="stack" id="tab">
-    <thead><tr><th>Deputado</th><th>Partido</th><th>UF</th><th>IEE</th><th>Esperado</th><th>Relativo</th><th>Faixa</th><th>Empenhado (R$ mi)</th><th>Pago no ano (R$ mi)</th><th>Pix</th><th>Metade do pago</th><th>Avisos</th></tr></thead>
+  <label class="ord">Ordenar a tabela por <select id="fOrd">
+    <option value="iee">IEE</option><option value="rel">IEE relativo ao esperado</option><option value="mes">Velocidade (mês da metade do pago)</option><option value="dias">Velocidade do Pix (dias até a ordem bancária)</option>
+    <option value="pix">Parte em Pix</option><option value="maior">Concentração no maior município</option><option value="mun">Nº de municípios</option><option value="priv">Parte a entidades privadas</option>
+  </select></label>
+  <div class="scroll" style="margin-top:10px"><table class="stack" id="tab">
+    <thead><tr><th>Deputado</th><th>Partido</th><th>UF</th><th>IEE</th><th>Esperado</th><th>Relativo</th><th>Faixa</th><th>Empenhado (R$ mi)</th><th>Pago no ano (R$ mi)</th><th>Metade do pago</th><th>Pix: dias até a ordem</th><th>Pix</th><th>Municípios</th><th>Maior município</th><th>Entidades privadas</th><th>Avisos</th></tr></thead>
     <tbody></tbody></table></div>
   <button class="mais" id="mais" hidden>Mostrar mais</button>
+
+  <h2 style="margin-top:40px">Velocidade e destino</h2>
+  <p class="nota">Medianas dos deputados do filtro com pagamento no período, a partir do arquivo de pagamentos por favorecido da CGU. Velocidade: mês em que o deputado chegou à metade do que recebeu no ano e, nas emendas Pix, dias entre o empenho e a ordem bancária (Transferegov; mediana ponderada pelo valor; o ano em aberto fica sem esse dado, porque a fonte só trazia movimentos até 24/06/2026). Concentração: parte do valor no município que mais recebeu e número de municípios, sem contar o que foi pago a banco mandatário (Banco do Brasil ou Caixa). Pix: parte do empenhado em transferências especiais, que chegam ao ente sem objeto definido.</p>
+  <div class="nums" id="vdNums"></div>
+  <div class="scroll"><table class="stack" id="tabVd"><thead><tr><th>Faixa</th><th>Deputados</th><th>Metade do pago (mês mediano)</th><th>Pix: dias até a ordem</th><th>Pix pago em até 30 dias</th><th>Pix</th><th>Municípios</th><th>Maior município</th><th>Entidades privadas</th><th>Via banco mandatário</th></tr></thead><tbody></tbody></table></div>
+  <p class="nota" style="margin-top:8px">Linhas por faixa do IEE e, abaixo, por faixa do IAG da legislatura (só quem tem nota no IAG).</p>
 
   <h2 style="margin-top:40px">Execução e alinhamento ao governo</h2>
   <p class="nota">IEE relativo (pontos acima ou abaixo do esperado para as mesmas ações) contra o IAG ponderado da legislatura, para os deputados do filtro com nota nos dois índices. É uma comparação descritiva: não mostra causa, e o IEE não entra no cálculo do IAG.</p>
@@ -105,7 +116,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   <div class="cab"><h2 id="fNomeDep"></h2><span><a class="voltar" id="fIagLink" href="index.html">Ficha no IAG</a> &nbsp; <a class="voltar" href="#">Voltar à lista</a></span></div>
   <div id="fCorpo"></div>
   <h3 style="margin-top:22px">IEE por ano do orçamento</h3>
-  <div class="scroll"><table class="stack" id="tabAnos"><thead><tr><th>Ano</th><th>IEE</th><th>Esperado</th><th>Relativo</th><th>Faixa</th><th>Emendas</th><th>Empenhado (R$ mi)</th><th>Pago no ano (R$ mi)</th><th>Restos a pagar pagos depois (R$ mi)</th><th>Pix</th><th>Metade do pago</th><th>Municípios</th><th>Maior município</th><th>Entidades privadas</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="tabAnos"><thead><tr><th>Ano</th><th>IEE</th><th>Esperado</th><th>Relativo</th><th>Faixa</th><th>Emendas</th><th>Empenhado (R$ mi)</th><th>Pago no ano (R$ mi)</th><th>Restos a pagar pagos depois (R$ mi)</th><th>Pix</th><th>Metade do pago</th><th>Pix: dias até a ordem</th><th>Municípios</th><th>Maior município</th><th>Entidades privadas</th></tr></thead><tbody></tbody></table></div>
   <div id="fNotas"></div>
 </div></section>
 </main>
@@ -121,6 +132,7 @@ const sinal = x => x == null ? '' : `<span class="${x >= 0 ? 'pos' : 'neg'}">${x
 const mi = (x, c = 1) => x == null ? '' : x.toLocaleString('pt-BR', {minimumFractionDigits: c, maximumFractionDigits: c});
 const reais = x => x >= 1000 ? 'R$ ' + mi(x / 1000) + ' bi' : 'R$ ' + mi(x) + ' mi';
 const dataBR = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+const pc = (x, c = 1) => x == null ? '' : fmt(x, c) + '%';
 const MES = ['', 'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 let E, porId, limite = 100, linhasAtuais = [];
 const rotulo = p => (p.p === 'legislatura' ? 'Legislatura (orçamentos de 2024 a 2026)' : 'Orçamento de ' + p.p) + (p.provisorio ? ', provisório' : '');
@@ -135,7 +147,7 @@ function opcoes(sel, vals, rot = x => x) { sel.insertAdjacentHTML('beforeend', v
 function linha(v) {
   const dep = E.deputados[v[0]];
   return {k: v[0], id: dep[0], nome: dep[1], part: dep[2], uf: dep[3], foto: dep[4], iee: v[1], esp: v[2], rel: v[3], fx: v[4], suf: v[5],
-          n: v[6], emp: v[7], pago: v[8], rap: v[9], pix: v[10], mes: v[11], mun: v[12], maior: v[13], maiorNome: v[14], priv: v[15], inter: v[16],
+          n: v[6], emp: v[7], pago: v[8], rap: v[9], pix: v[10], mes: v[11], mun: v[12], maior: v[13], maiorNome: v[14], priv: v[15], inter: v[16], dias: v[17], d30: v[18],
           av: v[5] ? '' : `sem nota: empenhado abaixo de ${fmt(100 * E.meta.amostra_minima_cota, 0)}% da cota`};
 }
 
@@ -143,7 +155,15 @@ function linhas() {
   const part = $('#fPart').value, uf = $('#fUf').value, fx = $('#fFx').value, nome = $('#fNome').value.trim().toLowerCase(), insuf = $('#fInsuf').checked;
   return E.valores[$('#fPer').value].map(linha)
     .filter(r => (!part || r.part === part) && (!uf || r.uf === uf) && (fx === '' || r.fx === +fx) && (insuf || r.suf) && (!nome || r.nome.toLowerCase().includes(nome)))
-    .sort((a, b) => (b.suf ? b.iee : -1) - (a.suf ? a.iee : -1) || a.nome.localeCompare(b.nome));
+    .sort(ordem());
+}
+
+// IEE e relativo só com nota; demais indicadores valem para quem tem pagamento. Vazios vão para o fim.
+const ORD = {iee: [r => r.suf ? r.iee : null, -1], rel: [r => r.suf ? r.rel : null, -1], mes: [r => r.mes, 1], dias: [r => r.dias, 1], pix: [r => r.pix, -1],
+             maior: [r => r.maior, -1], mun: [r => r.mun, -1], priv: [r => r.priv, -1]};
+function ordem() {
+  const [f, dir] = ORD[$('#fOrd').value];
+  return (a, b) => { const x = f(a), y = f(b); if (x == null || y == null) return (x == null) - (y == null) || a.nome.localeCompare(b.nome); return dir * (x - y) || a.nome.localeCompare(b.nome); };
 }
 
 function pintarGeral() {
@@ -157,20 +177,21 @@ function pintarGeral() {
   ].map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const cont = E.meta.faixas.map((_, k) => suf.filter(r => r.fx === k).length);
   $('#dist').innerHTML = cont.map((n, k) => n ? `<div style="width:${100 * n / suf.length}%;background:${E.meta.cores[k]};color:${E.meta.texto[k]}" title="${esc(E.meta.faixas[k])}: ${n}">${n}</div>` : '').reverse().join('');
-  desenharPontos(); limite = 100; pintarTabela(); pintarCruzamento();
+  desenharPontos(); limite = 100; pintarTabela(); pintarDestino(); pintarCruzamento();
 }
 
 function pintarTabela() {
   $('#tab tbody').innerHTML = linhasAtuais.slice(0, limite).map(r => `<tr data-id="${r.id}"><td><a class="dep" href="#d-${r.id}">${foto(r.foto)}<span>${esc(r.nome)}</span></a></td><td>${esc(r.part)}</td><td>${esc(r.uf)}</td>
     <td class="n"><b>${r.suf ? fmt(r.iee) : ''}</b></td><td class="n">${r.suf ? fmt(r.esp) : ''}</td><td class="n">${r.suf ? sinal(r.rel) : ''}</td><td>${badge(r.fx)}</td>
-    <td class="n">${mi(r.emp)}</td><td class="n">${mi(r.pago)}</td><td class="n">${r.pix == null ? '' : fmt(r.pix, 0) + '%'}</td><td>${r.mes ? MES[r.mes] : ''}</td><td class="av">${esc(r.av)}</td></tr>`).join('');
+    <td class="n">${mi(r.emp)}</td><td class="n">${mi(r.pago)}</td><td>${r.mes ? MES[r.mes] : ''}</td><td class="n">${r.dias ?? ''}</td><td class="n">${pc(r.pix, 0)}</td><td class="n">${r.mun ?? ''}</td>
+    <td>${r.maiorNome ? esc(r.maiorNome) + ' (' + fmt(r.maior, 0) + '%)' : ''}</td><td class="n">${pc(r.priv)}</td><td class="av">${esc(r.av)}</td></tr>`).join('');
   $('#mais').hidden = linhasAtuais.length <= limite;
   $('#mais').textContent = `Mostrar mais (${linhasAtuais.length - limite} restantes)`;
 }
 
 function desenharPontos() {
   const svg = $('#pontos'), W = svg.clientWidth || 700, H = 340, m = {l: 34, r: 8, t: 10, b: 22};
-  const suf = linhasAtuais.filter(r => r.suf), n = suf.length;
+  const suf = linhasAtuais.filter(r => r.suf).sort((a, b) => b.iee - a.iee), n = suf.length;
   const x = i => m.l + (W - m.l - m.r) * (n < 2 ? .5 : i / (n - 1)), y = v => m.t + (H - m.t - m.b) * (1 - v / 100);
   let s = [0, 25, 50, 75, 100].map(v => `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
   s += E.meta.cortes.map(c => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(c)}" y2="${y(c)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>`).join('');
@@ -179,6 +200,22 @@ function desenharPontos() {
     <line x1="${x(i) - t}" x2="${x(i) + t}" y1="${y(d.esp)}" y2="${y(d.esp)}" stroke="#8a929b" stroke-width="2"/>
     <circle cx="${x(i)}" cy="${y(d.iee)}" r="${r}" fill="${E.meta.cores[d.fx]}" stroke="#08306b" stroke-opacity=".35"/></g>`).join('');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.color = 'var(--ink)'; svg.innerHTML = s;
+}
+
+function pintarDestino() {
+  const rs = linhasAtuais.filter(r => r.emp > 0);
+  const md = (g, f) => mediana(g.map(f).filter(v => v != null));
+  const mesMd = g => { const m = md(g, r => r.mes); return m == null ? '' : MES[Math.round(m)]; };
+  $('#vdNums').innerHTML = [
+    [mesMd(rs) || '–', 'mês mediano em que se chegou à metade do pago'], [md(rs, r => r.dias) == null ? '–' : fmt(md(rs, r => r.dias), 0) + ' dias', 'do empenho à ordem bancária no Pix (mediana)'], [rs.length ? pc(md(rs, r => r.pix), 0) : '–', 'do empenhado em Pix (mediana)'],
+    [rs.length ? fmt(md(rs, r => r.mun), 0) : '–', 'municípios por deputado (mediana)'], [rs.length ? pc(md(rs, r => r.maior), 0) : '–', 'no maior município (mediana)'],
+    [rs.length ? pc(md(rs, r => r.priv)) : '–', 'a entidades privadas (mediana)']
+  ].map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const lin = (rot, g) => `<tr><td>${rot}</td><td class="n">${g.length}</td><td>${mesMd(g)}</td><td class="n">${md(g, r => r.dias) == null ? '' : fmt(md(g, r => r.dias), 0)}</td><td class="n">${pc(md(g, r => r.d30), 0)}</td><td class="n">${pc(md(g, r => r.pix), 0)}</td><td class="n">${fmt(md(g, r => r.mun), 0)}</td><td class="n">${pc(md(g, r => r.maior), 0)}</td><td class="n">${pc(md(g, r => r.priv))}</td><td class="n">${pc(md(g, r => r.inter), 0)}</td></tr>`;
+  const porIee = [...E.meta.faixas.keys()].reverse().map(k => [badge(k), rs.filter(r => r.suf && r.fx === k)]);
+  const porIag = [...E.meta.faixas_iag.keys()].reverse().map(k => [badgeIag(k), rs.filter(r => E.iag[r.k] && E.iag[r.k][1] === k)]);
+  $('#tabVd tbody').innerHTML = [...porIee, ...porIag].filter(g => g[1].length).map(([rot, g]) => lin(rot, g)).join('')
+    + (rs.length ? lin('<b>todos no filtro</b>', rs) : '<tr><td colspan="10">Ninguém no filtro com pagamento no período.</td></tr>');
 }
 
 function pintarCruzamento() {
@@ -218,18 +255,19 @@ function abrirFicha(id) {
   const anos = E.periodos.filter(q => q.p !== 'legislatura').map(q => [q, E.valores[q.p].find(z => z[0] === k)]).filter(a => a[1]).reverse();
   const leg = E.valores.legislatura.find(z => z[0] === k);
   const tr = (rot, r) => `<tr><td>${rot}</td><td class="n"><b>${r.suf ? fmt(r.iee) : ''}</b></td><td class="n">${r.suf ? fmt(r.esp) : ''}</td><td class="n">${r.suf ? sinal(r.rel) : ''}</td><td>${badge(r.fx)}</td><td class="n">${r.n}</td><td class="n">${mi(r.emp)}</td><td class="n">${mi(r.pago)}</td><td class="n">${mi(r.rap)}</td>
-    <td class="n">${r.pix == null ? '' : fmt(r.pix, 0) + '%'}</td><td>${r.mes ? MES[r.mes] : ''}</td><td class="n">${r.mun ?? ''}</td><td>${r.maiorNome ? esc(r.maiorNome) + ' (' + fmt(r.maior, 0) + '%)' : ''}</td><td class="n">${r.priv == null ? '' : fmt(r.priv) + '%'}</td></tr>`;
+    <td class="n">${r.pix == null ? '' : fmt(r.pix, 0) + '%'}</td><td>${r.mes ? MES[r.mes] : ''}</td><td class="n">${r.dias ?? ''}</td><td class="n">${r.mun ?? ''}</td><td>${r.maiorNome ? esc(r.maiorNome) + ' (' + fmt(r.maior, 0) + '%)' : ''}</td><td class="n">${r.priv == null ? '' : fmt(r.priv) + '%'}</td></tr>`;
   const outros = (E.anos[k] || []).filter(a => a[0] === 2023 && a[1] > 0);
   $('#tabAnos tbody').innerHTML = anos.map(([q, z]) => tr(q.p + (q.provisorio ? ' (provisório)' : ''), linha(z))).join('')
     + (leg ? tr('<b>2024 a 2026</b>', linha(leg)) : '')
-    + outros.map(a => `<tr><td>2023*</td><td></td><td></td><td></td><td></td><td class="n">${a[1]}</td><td class="n">${mi(a[2])}</td><td class="n">${mi(a[3])}</td><td class="n">${mi(a[4])}</td><td colspan="5" class="av">sem nota</td></tr>`).join('')
-    || '<tr><td colspan="14">Nenhuma emenda individual própria nos orçamentos de 2023 a 2026.</td></tr>';
+    + outros.map(a => `<tr><td>2023*</td><td></td><td></td><td></td><td></td><td class="n">${a[1]}</td><td class="n">${mi(a[2])}</td><td class="n">${mi(a[3])}</td><td class="n">${mi(a[4])}</td><td colspan="6" class="av">sem nota</td></tr>`).join('')
+    || '<tr><td colspan="15">Nenhuma emenda individual própria nos orçamentos de 2023 a 2026.</td></tr>';
   const notas = [];
   const her = (E.anos[k] || []).filter(a => a[5] > 0);
   if (her.length) notas.push(`Recebeu também ${her.reduce((a, l) => a + l[5], 0)} emenda(s) herdada(s) de ex-parlamentar (${her.map(l => l[0]).join(', ')}), com ${reais(her.reduce((a, l) => a + l[6], 0))} empenhados e ${reais(her.reduce((a, l) => a + l[7], 0))} pagos no ano. Ficam fora do IEE.`);
   if (outros.length) notas.push('* O orçamento de 2023 foi emendado em 2022, pela legislatura anterior: aparece aqui, mas sem nota.');
   const inter = anos.map(([q, z]) => [q.p, linha(z).inter]).filter(a => a[1] >= 10);
   if (inter.length) notas.push(`Destino incompleto: parte dos pagamentos foi feita a banco mandatário (Banco do Brasil ou Caixa), sem o município final (${inter.map(a => a[0] + ': ' + fmt(a[1], 0) + '%').join('; ')}).`);
+  notas.push('"Pix: dias até a ordem" é a mediana, ponderada pelo valor, dos dias entre o empenho e a ordem bancária das emendas Pix (Transferegov); o ano em aberto fica sem esse dado.');
   notas.push('"Metade do pago" é o mês em que o deputado chegou à metade do que recebeu no ano. Municípios, maior município e entidades privadas vêm do arquivo de pagamentos por favorecido da CGU.');
   $('#fNotas').innerHTML = notas.map(t => `<p class="nota">${t}</p>`).join('');
 }
@@ -250,6 +288,7 @@ function iniciar(dados) {
   $('#leg').innerHTML = E.meta.faixas.map((f, k) => `<span><i style="background:${E.meta.cores[k]}"></i>${esc(f)} ${k === 0 ? '< ' + fmt(c[0]) : k === c.length ? '≥ ' + fmt(c[k - 1]) : fmt(c[k - 1]) + ' a ' + fmt(c[k])}</span>`).reverse().join('');
   $('#legIag').innerHTML = E.meta.faixas_iag.map((f, k) => `<span><i style="background:${E.meta.cores_iag[k]}"></i>${esc(f)}</span>`).reverse().join('') + '<span>cor: faixa do IAG</span>';
   $('#rodape').innerHTML = `Emendas: <a href="${esc(E.meta.fonte_url)}">Controladoria-Geral da União, Portal da Transparência</a>${E.meta.data_base ? `, arquivo de ${dataBR(E.meta.data_base)}` : ''}. Só emendas individuais próprias (finalidade definida e transferências especiais, as "emendas Pix") dos deputados da 57ª legislatura, ligadas ao id da Câmara pelo nome do autor. IEE = pago no próprio ano ÷ empenhado; restos a pagar ficam fora. Esperado: taxa de pagamento de todas as emendas dos deputados com a mesma ação orçamentária, ano e tipo. Sem nota quando o empenhado é menor que ${fmt(100 * E.meta.amostra_minima_cota, 0)}% da cota do ano. Faixas fixas na legislatura (cortes de Jenks nos anos fechados). Método versão ${esc(E.meta.versao)}; o IEE é um módulo à parte e não entra no cálculo do IAG.${E.meta.repositorio ? ` <a href="${esc(E.meta.repositorio)}">Código</a>.` : ''}`;
+  $('#fOrd').addEventListener('change', () => { linhasAtuais = linhas(); limite = 100; pintarTabela(); });
   for (const id of ['#fPer', '#fPart', '#fUf', '#fFx', '#fInsuf']) $(id).addEventListener('change', () => { if (location.hash.startsWith('#d-')) rota(); pintarGeral(); });
   $('#fNome').addEventListener('input', pintarGeral);
   $('#mais').addEventListener('click', () => { limite += 200; pintarTabela(); });

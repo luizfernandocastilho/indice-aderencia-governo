@@ -91,6 +91,15 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
     <thead><tr><th>Deputado</th><th>Partido</th><th>UF</th><th>IAG ponderado</th><th>Intervalo 95%</th><th>IAG simples</th><th>Presença na posição</th><th>Faixa</th><th>Votações</th><th>Avisos</th></tr></thead>
     <tbody></tbody></table></div>
   <button class="mais" id="mais" hidden>Mostrar mais</button>
+  <div id="emSec" hidden>
+    <h2 style="margin-top:40px">Emendas individuais e alinhamento</h2>
+    <p class="nota" id="emNota"></p>
+    <div class="nums" id="emNums"></div>
+    <div class="scroll"><table class="stack" id="emFaixas"><thead><tr><th>Faixa</th><th>Deputados com emenda</th><th>Empenhado (R$ mi)</th><th>Pago no ano (R$ mi)</th><th>Pago ÷ empenhado, soma</th><th>Pago ÷ empenhado, mediana</th><th>Pago total por deputado, mediana (R$ mi)</th></tr></thead><tbody></tbody></table></div>
+    <h3 style="margin-top:22px">IAG ponderado × parte paga das emendas de 2024 a 2026</h3>
+    <p class="nota">Cada ponto é um deputado com amostra suficiente e emenda própria. Toque num ponto para abrir a ficha.</p>
+    <svg id="emPontos" height="340" role="img" aria-label="Dispersão entre IAG ponderado e parte paga das emendas"></svg>
+  </div>
 </div></section>
 
 <section class="band ficha" id="ficha" hidden><div class="wrap">
@@ -100,6 +109,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   <svg id="serie" height="300" role="img" aria-label="Série da janela móvel"></svg>
   <div class="leg" id="serieLeg"></div>
   <div id="fTrocas"></div>
+  <div id="fEmendas"></div>
   <h3 style="margin-top:22px" id="divTit"></h3>
   <div class="scroll"><table class="stack" id="tabDiv"><thead><tr><th>Data</th><th>Matéria</th><th>Descrição</th><th>Governo</th><th>Voto</th><th>Placar</th><th>Disputa</th><th>Câmara</th></tr></thead><tbody></tbody></table></div>
 </div></section>
@@ -115,7 +125,11 @@ const fmt = (x, c = 1) => x == null ? '' : x.toFixed(c).replace('.', ',');
 const dataBR = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
 const rotulo = p => p === 'legislatura' ? 'Legislatura (fev/2023 a dez/2026)' : p.startsWith('ano:') ? 'Ano ' + p.slice(4) : '12 meses até ' + p.slice(11, 13) + '/' + p.slice(6, 10);
 const VOTO = {SIM: 'Sim', NAO: 'Não', ABSTENCAO: 'Abstenção', OBSTRUCAO: 'Obstrução'};
-let D, porId, limite = 100, linhasAtuais = [];
+let D, E, porId, limite = 100, linhasAtuais = [];
+const mi = (x, c = 1) => x == null ? '' : x.toLocaleString('pt-BR', {minimumFractionDigits: c, maximumFractionDigits: c});
+const reais = x => x == null ? '–' : x >= 1000 ? 'R$ ' + mi(x / 1000) + ' bi' : 'R$ ' + mi(x) + ' mi';
+const pct = (a, b) => b > 0 ? fmt(100 * a / b) + '%' : '–';
+const emPer = k => E && E.periodos[k] ? E.periodos[k][E.meta.periodo_principal] : null;
 
 function foto(url, grande) { return url ? `<img class="foto${grande ? ' g' : ''}" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : `<span class="foto${grande ? ' g' : ''}" aria-hidden="true"></span>`; }
 
@@ -149,6 +163,68 @@ function pintarGeral() {
   $('#dist').innerHTML = cont.map((n, k) => n ? `<div style="width:${100 * n / suf.length}%;background:${D.meta.cores[k]}" title="${esc(D.meta.faixas[k])}: ${n}">${n}</div>` : '').reverse().join('');
   desenharPontos();
   limite = 100; pintarTabela();
+  pintarEmendas();
+}
+
+function pintarEmendas() {
+  if (!E) return;
+  $('#emSec').hidden = false;
+  $('#emNota').innerHTML = `Emendas individuais aos orçamentos de 2024 a 2026, apresentadas pela atual legislatura, dos deputados que estão no filtro acima. Fonte: <a href="${esc(E.meta.fonte_url)}">CGU, Portal da Transparência</a>${E.meta.data_base ? `, arquivo de ${dataBR(E.meta.data_base)}` : ''}. "Pago no ano" não inclui restos a pagar, e 2026 ainda está em execução. As faixas são as do período selecionado. A comparação é descritiva: as emendas não entram no cálculo do IAG e não mostram causa. As de 2023, emendadas em 2022 pela legislatura anterior, aparecem só na ficha de cada deputado.`;
+  const com = linhasAtuais.filter(r => { const e = emPer(r.k); return e && e[2] > 0; });
+  const soma = (rs, i) => rs.reduce((a, r) => a + emPer(r.k)[i], 0);
+  const emp = soma(com, 2), pago = soma(com, 3), rap = soma(com, 4);
+  $('#emNums').innerHTML = [
+    [com.length, 'deputados do filtro com emenda própria'], [reais(emp), 'empenhado'], [reais(pago), 'pago no próprio ano'],
+    [pct(pago, emp), 'pago ÷ empenhado'], [reais(rap), 'restos a pagar pagos depois']
+  ].map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const grupos = [...D.meta.faixas.keys()].reverse().map(k => [D.meta.faixas[k], com.filter(r => r.suf && r.fx === k), k]);
+  const insuf = com.filter(r => !r.suf);
+  if (insuf.length) grupos.push(['sem amostra suficiente', insuf, -1]);
+  grupos.push(['todos no filtro', com, -2]);
+  $('#emFaixas tbody').innerHTML = grupos.filter(g => g[1].length).map(([nome, rs, k]) => {
+    const e = soma(rs, 2), p = soma(rs, 3);
+    const tx = rs.map(r => 100 * emPer(r.k)[3] / emPer(r.k)[2]), tot = rs.map(r => emPer(r.k)[3] + emPer(r.k)[4]);
+    const rot = k >= 0 ? faixaBadge(k) : k === -2 ? `<b>${esc(nome)}</b>` : esc(nome);
+    return `<tr><td>${rot}</td><td class="n">${rs.length}</td><td class="n">${mi(e)}</td><td class="n">${mi(p)}</td><td class="n">${pct(p, e)}</td><td class="n">${fmt(mediana(tx))}%</td><td class="n">${mi(mediana(tot))}</td></tr>`;
+  }).join('') || '<tr><td colspan="7">Nenhum deputado do filtro com emenda própria.</td></tr>';
+  desenharEmendas();
+}
+
+function desenharEmendas() {
+  const svg = $('#emPontos'), W = svg.clientWidth || 700, H = 340, m = {l: 44, r: 10, t: 10, b: 34};
+  const pts = linhasAtuais.filter(r => { const e = emPer(r.k); return r.suf && e && e[2] > 0; });
+  const x = v => m.l + (W - m.l - m.r) * v / 100, y = v => m.t + (H - m.t - m.b) * (1 - v / 100);
+  let s = [0, 25, 50, 75, 100].map(v => `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text><line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".08"/><text x="${x(v)}" y="${H - 16}" text-anchor="middle">${v}</text>`).join('');
+  s += D.meta.cortes.map(c => `<line x1="${x(c)}" x2="${x(c)}" y1="${m.t}" y2="${H - m.b}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>`).join('');
+  s += `<text x="${(W + m.l) / 2}" y="${H - 2}" text-anchor="middle">IAG ponderado (período selecionado)</text>`;
+  const r = pts.length > 300 ? 2.6 : 3.5;
+  s += pts.map(d => { const e = emPer(d.k), t = 100 * e[3] / e[2];
+    return `<g data-id="${d.id}" style="cursor:pointer"><title>${esc(d.nome)} (${esc(d.part)}-${esc(d.uf)}): IAG ${fmt(d.pond)}; pago ${fmt(t)}% de ${reais(e[2])}</title><circle cx="${x(d.pond)}" cy="${y(Math.min(t, 100))}" r="${r}" fill="${D.meta.cores[d.fx]}" fill-opacity=".8"/></g>`; }).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.color = 'var(--ink)'; svg.innerHTML = s;
+}
+
+function fichaEmendas(k) {
+  if (!E) { $('#fEmendas').innerHTML = ''; return; }
+  const linhas = E.anos[k] || [], per = E.periodos[k] || {}, p = per[E.meta.periodo_principal];
+  const fonte = `Fonte: <a href="${esc(E.meta.fonte_url)}">${esc(E.meta.fonte)}</a>${E.meta.data_base ? `, arquivo de ${dataBR(E.meta.data_base)}` : ''}. As emendas não entram no cálculo do IAG.`;
+  let h = '<h3 style="margin-top:22px">Emendas individuais ao orçamento da União</h3>';
+  if (!linhas.length) { $('#fEmendas').innerHTML = h + `<p>Nenhuma emenda individual em nome deste deputado nos orçamentos de 2023 a 2026.</p><p class="nota">${fonte}</p>`; return; }
+  const lin = (rot, n, e, pg, rap, esp) => `<tr><td>${rot}</td><td class="n">${n}</td><td class="n">${mi(e)}</td><td class="n">${mi(pg)}</td><td class="n">${mi(rap)}</td><td class="n">${pct(pg, e)}</td><td class="n">${mi(esp)}</td></tr>`;
+  const prop = linhas.filter(l => l[1] > 0);
+  h += `<div class="scroll"><table class="stack"><thead><tr><th>Orçamento</th><th>Emendas</th><th>Empenhado (R$ mi)</th><th>Pago no ano (R$ mi)</th><th>Restos a pagar pagos (R$ mi)</th><th>Pago ÷ empenhado</th><th>Especiais ("Pix"), empenhado (R$ mi)</th></tr></thead><tbody>${
+    prop.map(l => lin(l[0] === 2023 ? '2023*' : l[0], l[1], l[2], l[3], l[4], l[5])).join('')}${
+    p ? lin('<b>2024 a 2026</b>', p[1], p[2], p[3], p[4], prop.filter(l => l[0] >= 2024).reduce((a, l) => a + l[5], 0)) : ''}</tbody></table></div>`;
+  const notas = [];
+  if (p) {
+    const areas = [[p[5], p[6]], [p[7], p[8]], [p[9], p[10]]].filter(a => a[0]).map(([f, v]) => `${esc(f)} (${fmt(v)}%)`).join(', ');
+    if (areas) notas.push(`Principais áreas em 2024–2026, pelo valor empenhado: ${areas}.`);
+    if (p[11] != null) notas.push(`${fmt(p[11])}% do valor foi para o estado do deputado; ${fmt(p[12])}% não traz município identificado.`);
+  }
+  const her = linhas.filter(l => l[7] > 0);
+  if (her.length) notas.push(`Recebeu também ${her.reduce((a, l) => a + l[7], 0)} emenda(s) herdada(s) de ex-parlamentar (${her.map(l => l[0]).join(', ')}), com ${reais(her.reduce((a, l) => a + l[8], 0))} empenhados e ${reais(her.reduce((a, l) => a + l[9], 0))} pagos no ano, fora dos totais acima.`);
+  if (prop.some(l => l[0] === 2023)) notas.push('* O orçamento de 2023 foi emendado em 2022, pela legislatura anterior; por isso fica fora do total de 2024 a 2026.');
+  notas.push('"Pago no ano" não inclui restos a pagar, que aparecem na coluna seguinte quando pagos em anos posteriores. O ano de 2026 ainda está em execução.');
+  $('#fEmendas').innerHTML = h + notas.map(t => `<p class="nota">${t}</p>`).join('') + `<p class="nota">${fonte}</p>`;
 }
 
 function pintarTabela() {
@@ -194,6 +270,7 @@ function abrirFicha(id) {
   }
   $('#fCorpo').innerHTML = h;
   desenharSerie(k);
+  fichaEmendas(k);
   const tr = D.trocas.filter(t => t[0] === k);
   $('#fTrocas').innerHTML = tr.length ? `<h3 style="margin-top:22px">Trocas de partido</h3><div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>De</th><th>Para</th><th>IAG antes (votações)</th><th>IAG depois (votações)</th></tr></thead><tbody>${
     tr.map(t => `<tr><td>${dataBR(t[1])}</td><td>${esc(t[2])}</td><td>${esc(t[3])}</td><td class="n">${fmt(t[5])} (${t[4]})</td><td class="n">${fmt(t[7])} (${t[6]})</td></tr>`).join('')}</tbody></table></div>` : '';
@@ -234,7 +311,7 @@ function rota() {
 }
 
 function iniciar(dados) {
-  D = dados; porId = new Map(D.deputados.map((d, k) => [d[0], k]));
+  D = dados; E = dados.emendas || null; porId = new Map(D.deputados.map((d, k) => [d[0], k]));
   const ord = [...D.periodos.filter(p => p.p === 'legislatura'), ...D.periodos.filter(p => p.t === 'ano').reverse(), ...D.periodos.filter(p => p.t === 'movel').reverse()];
   opcoes($('#fPer'), ord.map(p => p.p), rotulo);
   opcoes($('#fPart'), [...new Set(D.valores.legislatura.map(v => v[10]).filter(Boolean))].sort());
@@ -242,14 +319,15 @@ function iniciar(dados) {
   [...D.meta.faixas.keys()].reverse().map(k => [D.meta.faixas[k], k]).forEach(([f, k]) => $('#fFx').insertAdjacentHTML('beforeend', `<option value="${k}">${esc(f)}</option>`));
   const c = D.meta.cortes;
   $('#leg').innerHTML = D.meta.faixas.map((f, k) => `<span><i style="background:${D.meta.cores[k]}"></i>${esc(f)} ${k === 0 ? '< ' + fmt(c[0]) : k === c.length ? '≥ ' + fmt(c[k - 1]) : fmt(c[k - 1]) + ' a ' + fmt(c[k])}</span>`).reverse().join('');
-  $('#rodape').innerHTML = `Dados abertos da Câmara dos Deputados. Última votação na base: ${dataBR(D.meta.ultima_votacao)}; última carga: ${dataBR(D.meta.ultima_carga)}. ${D.meta.versao_base ? `Base versão ${esc(D.meta.versao_base)}; p` : 'P'}arâmetros versão ${esc(D.meta.versao)}. <a href="${esc(D.meta.nota)}">Nota metodológica</a>.${D.meta.repositorio ? ` <a href="${esc(D.meta.repositorio)}">Código e base aberta</a>. DOI <a href="https://doi.org/${esc(D.meta.doi)}">${esc(D.meta.doi)}</a>.` : ''} Sem nota quando o deputado votou em menos de ${D.meta.amostra_minima} votações elegíveis (ou 25% delas).`;
+  $('#rodape').innerHTML = `Dados abertos da Câmara dos Deputados. Última votação na base: ${dataBR(D.meta.ultima_votacao)}; última carga: ${dataBR(D.meta.ultima_carga)}. ${D.meta.versao_base ? `Base versão ${esc(D.meta.versao_base)}; p` : 'P'}arâmetros versão ${esc(D.meta.versao)}. <a href="${esc(D.meta.nota)}">Nota metodológica</a>.${D.meta.repositorio ? ` <a href="${esc(D.meta.repositorio)}">Código e base aberta</a>. DOI <a href="https://doi.org/${esc(D.meta.doi)}">${esc(D.meta.doi)}</a>.` : ''} Sem nota quando o deputado votou em menos de ${D.meta.amostra_minima} votações elegíveis (ou 25% delas).${E ? ` Emendas: <a href="${esc(E.meta.fonte_url)}">CGU, Portal da Transparência</a>${E.meta.data_base ? ` (arquivo de ${dataBR(E.meta.data_base)})` : ''}; não entram no cálculo do IAG.` : ''}`;
   for (const id of ['#fPer', '#fPart', '#fUf', '#fFx', '#fInsuf']) $(id).addEventListener('change', () => { if (location.hash.startsWith('#d-')) rota(); pintarGeral(); });
   $('#fNome').addEventListener('input', pintarGeral);
   $('#mais').addEventListener('click', () => { limite += 200; pintarTabela(); });
   $('#tab').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr && !e.target.closest('a')) location.hash = 'd-' + tr.dataset.id; });
+  $('#emPontos').addEventListener('click', e => { const g = e.target.closest('g[data-id]'); if (g) location.hash = 'd-' + g.dataset.id; });
   $('#pontos').addEventListener('click', e => { const g = e.target.closest('g[data-id]'); if (g) location.hash = 'd-' + g.dataset.id; });
   window.addEventListener('hashchange', rota);
-  const ro = new ResizeObserver(() => { if (!$('#geral').hidden) desenharPontos(); else { const h = location.hash.match(/^#d-(\d+)$/); if (h) desenharSerie(porId.get(+h[1])); } });
+  const ro = new ResizeObserver(() => { if (!$('#geral').hidden) { desenharPontos(); if (E) desenharEmendas(); } else { const h = location.hash.match(/^#d-(\d+)$/); if (h) desenharSerie(porId.get(+h[1])); } });
   ro.observe(document.body);
   $('#carregando').remove();
   pintarGeral(); rota();

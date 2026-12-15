@@ -32,7 +32,7 @@ COLUNAS_CGU = {
     "Código da Emenda": "codigo_emenda", "Ano da Emenda": "ano", "Tipo de Emenda": "tipo",
     "Código do Autor da Emenda": "codigo_autor", "Nome do Autor da Emenda": "nome_autor",
     "Localidade de aplicação do recurso": "localidade", "Município": "municipio", "UF": "uf_emenda",
-    "Nome Função": "funcao", "Valor Empenhado": "empenhado", "Valor Liquidado": "liquidado",
+    "Nome Função": "funcao", "Código Ação": "codigo_acao", "Valor Empenhado": "empenhado", "Valor Liquidado": "liquidado",
     "Valor Pago": "pago", "Valor Restos A Pagar Pagos": "rap_pagos",
 }
 VALORES = ["empenhado", "liquidado", "pago", "rap_pagos"]

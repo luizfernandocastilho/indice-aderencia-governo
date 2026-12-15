@@ -5,11 +5,11 @@ import shutil
 
 import pandas as pd
 
-from iag.emendas import comum, cruzamento, indicadores, ligacao, transferegov
+from iag.emendas import comum, cruzamento, iee, indicadores, ligacao, transferegov
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("iag.emendas")
-ENTREGA = ("emendas_deputado.csv", "ligacao_revisar.csv", "cruzamento_faixas.csv", "cruzamento.png")
+ENTREGA = ("iee_deputado.csv", "emendas_deputado.csv", "ligacao_revisar.csv", "cruzamento_faixas.csv", "cruzamento.png")
 
 
 def mostrar(titulo: str, tabela: pd.DataFrame) -> None:
@@ -54,6 +54,16 @@ def principal() -> None:
         t = proprias.groupby("ano")[[f"{c}{sufixo}" for c in ("empenhado", "pago", "rap_pagos")]].sum()
         t["taxa_execucao"] = comum.razao(t[f"pago{sufixo}"], t[f"empenhado{sufixo}"]) * 1e6
         mostrar(f"Totais dos deputados ligados, R$ mi: {nome}", (t / 1e6).round(4))
+
+    log.info("IEE (proposta E02)")
+    tabela_iee = iee.calcular(dados).merge(iee.destino(iee.ler_favorecidos(), tabela),
+                                            on=["id_deputado", "periodo"], how="left")
+    comum.gravar(tabela_iee, "iee_deputado.csv")
+    mostrar("IEE por período", tabela_iee.groupby("periodo").agg(
+        deputados=("id_deputado", "size"), com_nota=("amostra_suficiente", "sum"), iee_mediano=("iee", "median"),
+        relativo_mediano=("iee_relativo", "median"), mes_metade_mediano=("mes_metade_pago", "median"),
+        pct_pix_mediano=("pct_pix", "median")).round(2))
+    mostrar("Deputados por faixa do IEE", pd.crosstab(tabela_iee["periodo"], tabela_iee["faixa"]))
 
     log.info("Transferegov")
     planos = transferegov.ligar(transferegov.por_autor_ano(transferegov.ler()), deputados, senadores, manual)

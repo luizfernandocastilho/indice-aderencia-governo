@@ -5,7 +5,7 @@ import shutil
 
 import pandas as pd
 
-from iag.emendas import comum, cruzamento, iee, indicadores, ligacao, transferegov, velocidade
+from iag.emendas import comum, cruzamento, iee, indicadores, ligacao, municipios, transferegov, velocidade
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("iag.emendas")
@@ -66,6 +66,18 @@ def principal() -> None:
         relativo_mediano=("iee_relativo", "median"), mes_metade_mediano=("mes_metade_pago", "median"),
         pct_pix_mediano=("pct_pix", "median"), dias_pix_mediano=("dias_pix_mediana", "median")).round(2))
     mostrar("Deputados por faixa do IEE", pd.crosstab(tabela_iee["periodo"], tabela_iee["faixa"]))
+
+    log.info("municípios: emendas por habitante e autores")
+    ibge = municipios.ler_ibge()
+    pagamentos = municipios.ligar_municipios(municipios.ler_pagamentos(iee.ARQUIVO_FAVORECIDOS), ibge)
+    por_mun, pares, cobertura = municipios.por_municipio(municipios.autores(pagamentos, tabela), ibge)
+    comum.gravar(por_mun, "municipios.csv")
+    comum.gravar(pares, "municipios_autores.csv")
+    comum.gravar(cobertura, "municipios_cobertura.csv")
+    mostrar("Pagamentos por esfera do favorecido (só municipal e privada entram por município)", cobertura)
+    mostrar("Por porte do município", por_mun.groupby("porte", observed=True).agg(
+        municipios=("codigo_ibge", "size"), com_emenda=("valor", lambda v: int((v > 0).sum())),
+        por_habitante_mediano=("por_habitante", "median"), valor_bi=("valor", lambda v: round(v.sum() / 1e9, 2))))
 
     log.info("Transferegov")
     planos = transferegov.ligar(transferegov.por_autor_ano(transferegov.ler()), deputados, senadores, manual)

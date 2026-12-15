@@ -20,6 +20,7 @@ import pandas as pd
 
 from iag.emendas import parametros as pe
 from iag.emendas.comum import BRUTOS, SAIDA
+from iag.painel import municipios as pm
 
 MODELO = Path(__file__).with_name("emendas.html")
 FONTE_URL = "https://portaldatransparencia.gov.br/download-de-dados/emendas-parlamentares"
@@ -123,9 +124,12 @@ def gerar(pasta_painel: Path, painel: dict | None = None, pasta: Path = SAIDA, a
     arquivo = pasta_painel / "dados.json"
     painel = painel if painel is not None else json.loads(arquivo.read_text(encoding="utf-8"))
     dados = montar(painel, pasta, arquivo_cgu)
-    painel.setdefault("meta", {}).pop("pagina_emendas", None)
+    for chave in ("pagina_emendas", "pagina_municipios"):
+        painel.setdefault("meta", {}).pop(chave, None)
     if dados is not None:
         painel["meta"]["pagina_emendas"] = "emendas.html"
+        if pm.gerar(pasta_painel, pasta):  # página de municípios (emendas por habitante e autores)
+            painel["meta"]["pagina_municipios"] = dados["meta"]["pagina_municipios"] = "municipios.html"
         (pasta_painel / "emendas.json").write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")),
                                                    encoding="utf-8")
         shutil.copyfile(MODELO, pasta_painel / "emendas.html")

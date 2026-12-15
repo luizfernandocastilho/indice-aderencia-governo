@@ -66,7 +66,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </head>
 <body>
 <header class="band top"><div class="wrap">
-  <nav class="nav"><a href="index.html">IAG</a><a href="emendas.html" aria-current="page">Emendas (IEE)</a></nav>
+  <nav class="nav"><a href="index.html">IAG</a><a href="emendas.html" aria-current="page">Emendas (IEE)</a><a href="municipios.html" id="navMun" hidden>Municípios</a></nav>
   <h1>IEE</h1>
   <p class="sub">Índice de Execução das Emendas</p>
   <p>Que parte do valor empenhado nas emendas individuais de cada deputado federal foi paga no mesmo ano, de 0 a 100. Quem paga é o Poder Executivo, com o ente que recebe: o IEE mostra o que aconteceu com as emendas, não avalia o trabalho do deputado. Ao lado, o IEE esperado para as mesmas ações orçamentárias separa o efeito do tipo de emenda escolhido.</p>
@@ -278,7 +278,7 @@ function rota() {
 }
 
 function iniciar(dados) {
-  E = dados; porId = new Map(E.deputados.map((d, k) => [d[0], k]));
+  E = dados; $('#navMun').hidden = !E.meta.pagina_municipios; porId = new Map(E.deputados.map((d, k) => [d[0], k]));
   opcoes($('#fPer'), E.periodos.map(p => p.p), p => rotulo(E.periodos.find(q => q.p === p)));
   $('#fPer').value = (E.periodos.find(p => !p.provisorio) || E.periodos[0]).p;  // abre no último ano fechado
   opcoes($('#fPart'), [...new Set(E.deputados.map(d => d[2]).filter(Boolean))].sort());

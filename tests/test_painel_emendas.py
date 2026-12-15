@@ -54,3 +54,23 @@ def test_gerar_grava_pagina_e_marca_dados_json(tmp_path):
     assert pe.gerar(painel, None, tmp_path, tmp_path / "nao-existe.csv")
     assert (painel / "emendas.html").exists() and (painel / "emendas.json").exists()
     assert json.loads((painel / "dados.json").read_text(encoding="utf-8"))["meta"]["pagina_emendas"] == "emendas.html"
+
+
+def test_pagina_de_municipios(tmp_path):
+    from iag.painel import municipios as pm
+
+    pd.DataFrame({"codigo_ibge": [2, 1], "municipio": ["B", "A"], "uf": ["SP", "RS"], "populacao": [100, 10],
+                  "ano_populacao": [2026, 2026], "valor": [0.0, 2e6], "valor_individual": [0.0, 1e6],
+                  "valor_bancada": [0.0, 1e6], "valor_comissão": [0.0, 0.0], "valor_privadas": [0.0, 5e5],
+                  "n_autores": [0, 2], "por_habitante": [0.0, 2e5], "indice_relativo": [0.0, 100.0],
+                  "porte": ["até 5 mil", "até 5 mil"]}).to_csv(tmp_path / "municipios.csv", index=False)
+    pd.DataFrame({"codigo_ibge": [1, 1], "codigo_autor": ["1", "B"], "nome_autor": ["FULANO", "BANCADA DO RS"],
+                  "tipo_autor": ["deputado", "bancada"], "valor": [1e6, 1e6], "id_deputado": [7.0, None],
+                  "pct_municipio": [50.0, 50.0]}).to_csv(tmp_path / "municipios_autores.csv", index=False)
+    pd.DataFrame({"esfera": ["municipal"], "sem_codigo": [0], "valor_mi": [2.0], "pct": [100.0]}).to_csv(
+        tmp_path / "municipios_cobertura.csv", index=False)
+    m = pm.montar(tmp_path)
+    assert [x[1] for x in m["municipios"]] == ["A", "B"]  # em ordem alfabética
+    assert m["municipios"][0][4:7] == [2.0, 200000.0, 100.0] and m["municipios"][0][9:13] == [50.0, 50.0, 0.0, 25.0]
+    assert {tuple(a) for a in m["autores"]} == {("FULANO", "deputado", 7), ("BANCADA DO RS", "bancada", None)}
+    assert sorted(p[2] for p in m["pares"]) == [1.0, 1.0] and m["meta"]["ano_populacao"] == 2026

@@ -66,7 +66,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </head>
 <body>
 <header class="band top"><div class="wrap">
-  <nav class="nav" id="nav" hidden><a href="index.html" aria-current="page">IAG</a><a href="emendas.html">Emendas (IEE)</a></nav>
+  <nav class="nav" id="nav" hidden><a href="index.html" aria-current="page">IAG</a><a href="emendas.html">Emendas (IEE)</a><a href="municipios.html" id="navMun" hidden>Municípios</a></nav>
   <h1>IAG</h1>
   <p class="sub">Índice de Alinhamento ao Governo</p>
   <p>Com que frequência cada deputado federal votou como o Líder do Governo orientou, nas votações nominais do Plenário da Câmara, de 0 a 100. A nota principal é o IAG ponderado, em que votações disputadas e mais relevantes pesam mais.</p>
@@ -237,7 +237,7 @@ function rota() {
 }
 
 function iniciar(dados) {
-  D = dados; $('#nav').hidden = !D.meta.pagina_emendas; porId = new Map(D.deputados.map((d, k) => [d[0], k]));
+  D = dados; $('#nav').hidden = !D.meta.pagina_emendas; $('#navMun').hidden = !D.meta.pagina_municipios; porId = new Map(D.deputados.map((d, k) => [d[0], k]));
   const ord = [...D.periodos.filter(p => p.p === 'legislatura'), ...D.periodos.filter(p => p.t === 'ano').reverse(), ...D.periodos.filter(p => p.t === 'movel').reverse()];
   opcoes($('#fPer'), ord.map(p => p.p), rotulo);
   opcoes($('#fPart'), [...new Set(D.valores.legislatura.map(v => v[10]).filter(Boolean))].sort());

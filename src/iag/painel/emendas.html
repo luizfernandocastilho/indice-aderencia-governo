@@ -91,7 +91,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   <p class="nota">Ponto: IEE. Traço cinza: IEE esperado para a mesma composição de ações. Tracejado: limites das faixas. Toque num ponto ou numa linha da tabela para abrir a ficha.</p>
   <svg id="pontos" height="340" role="img" aria-label="IEE e IEE esperado por deputado"></svg>
   <label class="ord">Ordenar a tabela por <select id="fOrd">
-    <option value="iee">IEE</option><option value="rel">IEE relativo ao esperado</option><option value="mes">Velocidade (mês da metade do pago)</option><option value="dias">Velocidade do Pix (dias até a ordem bancária)</option>
+    <option value="iee">IEE</option><option value="rel">IEE relativo ao esperado</option><option value="mes">Velocidade (mês da metade do pago)</option>
     <option value="pix">Parte em Pix</option><option value="maior">Concentração no maior município</option><option value="mun">Nº de municípios</option><option value="priv">Parte a entidades privadas</option>
   </select></label>
   <div class="scroll" style="margin-top:10px"><table class="stack" id="tab">
@@ -100,7 +100,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   <button class="mais" id="mais" hidden>Mostrar mais</button>
 
   <h2 style="margin-top:40px">Velocidade e destino</h2>
-  <p class="nota">Medianas dos deputados do filtro com pagamento no período, a partir do arquivo de pagamentos por favorecido da CGU. Velocidade: mês em que o deputado chegou à metade do que recebeu no ano e, nas emendas Pix, dias entre o empenho e a ordem bancária (Transferegov; mediana ponderada pelo valor; o ano em aberto fica sem esse dado, porque a fonte só trazia movimentos até 24/06/2026). Concentração: parte do valor no município que mais recebeu e número de municípios, sem contar o que foi pago a banco mandatário (Banco do Brasil ou Caixa). Pix: parte do empenhado em transferências especiais, que chegam ao ente sem objeto definido.</p>
+  <p class="nota">Medianas dos deputados do filtro com pagamento no período, a partir do arquivo de pagamentos por favorecido da CGU. Velocidade: mês em que o deputado chegou à metade do que recebeu no ano e, nas emendas Pix, dias entre o empenho e a ordem bancária (Transferegov; mediana ponderada pelo valor; o ano em aberto fica sem esse dado, porque a fonte só trazia movimentos até 24/06/2026). Os dias do Pix mostram sobretudo o calendário de pagamento do governo, igual para quase todos (em 2025, quase tudo saiu entre 2 e 7 dias; em 2024, uma parte grande só em dezembro): servem de contexto, não para comparar deputados. Concentração: parte do valor no município que mais recebeu e número de municípios, sem contar o que foi pago a banco mandatário (Banco do Brasil ou Caixa). Pix: parte do empenhado em transferências especiais, que chegam ao ente sem objeto definido.</p>
   <div class="nums" id="vdNums"></div>
   <div class="scroll"><table class="stack" id="tabVd"><thead><tr><th>Faixa</th><th>Deputados</th><th>Metade do pago (mês mediano)</th><th>Pix: dias até a ordem</th><th>Pix pago em até 30 dias</th><th>Pix</th><th>Municípios</th><th>Maior município</th><th>Entidades privadas</th><th>Via banco mandatário</th></tr></thead><tbody></tbody></table></div>
   <p class="nota" style="margin-top:8px">Linhas por faixa do IEE e, abaixo, por faixa do IAG da legislatura (só quem tem nota no IAG).</p>

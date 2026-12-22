@@ -2,12 +2,12 @@
 
 Uso: ``python -m iag.painel.estatico [pasta]`` (padrão: dados/publicacao/painel).
 A página (modelo em src/iag/painel/estatico.html) lê dados.json da mesma pasta.
+Com as saídas de ``make emendas``, sai também a página de emendas (emendas.html + emendas.json).
 Os dados ficam fora do Git; a pasta inteira é o que se publica.
 """
 
 from __future__ import annotations
 
-import json
 import shutil
 import sys
 from pathlib import Path
@@ -18,6 +18,7 @@ from sqlalchemy import text
 
 from iag import parametros as p
 from iag.painel import dados as d
+from iag.painel import emendas as pe
 from iag.publicacao.exportar import versao_da_base
 
 MODELO = Path(__file__).with_name("estatico.html")
@@ -151,8 +152,9 @@ def gerar(pasta: Path, engine=None, versao_base: str | None = None) -> Path:
     engine = engine or d.engine_leitor()
     pasta.mkdir(parents=True, exist_ok=True)
     dados = montar(engine, versao_base)
-    (pasta / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     shutil.copyfile(MODELO, pasta / "index.html")
+    # grava o dados.json; com as saídas de make emendas, também a página de emendas (IEE), que é à parte do IAG
+    pe.gerar(pasta, dados)
     return pasta
 
 

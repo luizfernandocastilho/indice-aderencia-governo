@@ -58,6 +58,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 .foto.g{width:72px;height:96px;border-radius:6px}
 .fcab{display:flex;align-items:center;gap:16px}
 [hidden]{display:none!important}
+.nav{display:flex;gap:6px;margin:0 0 14px}.nav a{color:#dbeafe;text-decoration:none;padding:8px 14px;border-radius:6px;border:1px solid #93c5fd;min-height:40px;display:inline-flex;align-items:center}.nav a[aria-current]{background:#fff;color:#1d4ed8;font-weight:600}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -65,6 +66,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </head>
 <body>
 <header class="band top"><div class="wrap">
+  <nav class="nav" id="nav" hidden><a href="index.html" aria-current="page">IAG</a><a href="emendas.html">Emendas (IEE)</a><a href="municipios.html" id="navMun" hidden>Municípios</a></nav>
   <h1>IAG</h1>
   <p class="sub">Índice de Alinhamento ao Governo</p>
   <p>Com que frequência cada deputado federal votou como o Líder do Governo orientou, nas votações nominais do Plenário da Câmara, de 0 a 100. A nota principal é o IAG ponderado, em que votações disputadas e mais relevantes pesam mais.</p>
@@ -94,7 +96,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </div></section>
 
 <section class="band ficha" id="ficha" hidden><div class="wrap">
-  <div class="cab"><h2 id="fNomeDep"></h2><a class="voltar" href="#">Voltar à lista</a></div>
+  <div class="cab"><h2 id="fNomeDep"></h2><span><a class="voltar" id="fEmLink" href="#" hidden>Emendas deste deputado</a> &nbsp; <a class="voltar" href="#">Voltar à lista</a></span></div>
   <div id="fCorpo"></div>
   <h3 style="margin-top:22px">IAG ponderado na janela móvel de 12 meses</h3>
   <svg id="serie" height="300" role="img" aria-label="Série da janela móvel"></svg>
@@ -181,6 +183,7 @@ function abrirFicha(id) {
   const dep = D.deputados[k], per = $('#fPer').value;
   const v = D.valores[per].find(x => x[0] === k);
   $('#geral').hidden = true; $('#ficha').hidden = false; window.scrollTo(0, 0);
+  $('#fEmLink').hidden = !D.meta.pagina_emendas; $('#fEmLink').href = (D.meta.pagina_emendas || '') + '#d-' + id;
   $('#fNomeDep').innerHTML = `<span class="fcab">${foto(dep[4], true)}<span>${esc(dep[1])} · ${esc(dep[2])}-${esc(dep[3])}</span></span>`;
   let h = '';
   if (!v) h = `<p class="aviso">Sem votações elegíveis em ${esc(rotulo(per))}.</p>`;
@@ -234,7 +237,7 @@ function rota() {
 }
 
 function iniciar(dados) {
-  D = dados; porId = new Map(D.deputados.map((d, k) => [d[0], k]));
+  D = dados; $('#nav').hidden = !D.meta.pagina_emendas; $('#navMun').hidden = !D.meta.pagina_municipios; porId = new Map(D.deputados.map((d, k) => [d[0], k]));
   const ord = [...D.periodos.filter(p => p.p === 'legislatura'), ...D.periodos.filter(p => p.t === 'ano').reverse(), ...D.periodos.filter(p => p.t === 'movel').reverse()];
   opcoes($('#fPer'), ord.map(p => p.p), rotulo);
   opcoes($('#fPart'), [...new Set(D.valores.legislatura.map(v => v[10]).filter(Boolean))].sort());

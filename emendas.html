@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do IEE</title>
+<meta name="claude:search" content="Painel do Índice de Execução das Emendas (IEE): mostra, de 0 a 100, que parte do valor empenhado nas emendas individuais de cada deputado federal foi paga no mesmo ano, ao lado do esperado para as mesmas ações orçamentárias. Filtros por ano, partido, UF e faixa, gráfico de pontos, cruzamento com o alinhamento ao governo e ficha por deputado. Página irmã do painel do IAG, em tons de azul.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#16181b,#e8eaed);--mute:light-dark(#5b626b,#9aa2ab);--line:light-dark(#e3e6ea,#2a2f35);--zone:light-dark(#f3f5f7,#181c20);--band:#1d4ed8;--acc:light-dark(#1d4ed8,#93c5fd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
+a{color:var(--acc)}
+.band{padding:clamp(22px,3.4vw,44px) max(4vw,16px)}
+.top{background:var(--band);color:#f2f3f5}
+.top p{max-width:74ch;color:#dbeafe;margin:.6em 0 0}
+.top .sub{font:600 clamp(18px,2.2vw,24px)/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;margin:.3em 0 0}
+.nav{display:flex;gap:6px;margin:0 0 14px}.nav a{color:#dbeafe;text-decoration:none;padding:8px 14px;border-radius:6px;border:1px solid #93c5fd;min-height:40px;display:inline-flex;align-items:center}.nav a[aria-current]{background:#fff;color:#1d4ed8;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto}
+.filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:20px}
+.filtros label{display:grid;gap:4px;font-size:13px;color:#eff6ff}
+select,input[type=search]{font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid #444b53;background:#2a2f35;color:#f2f3f5;max-width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:#93c5fd}
+.chk{display:flex!important;align-items:center;gap:8px;min-height:44px}
+:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin:4px 0 18px}
+.num b{display:block;font:600 clamp(26px,3.2vw,38px)/1.1 "Space Grotesk",sans-serif}
+.num span{font-size:13px;color:var(--mute)}
+.dist{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.dist div{display:flex;align-items:center;justify-content:center;font-size:13px;white-space:nowrap;overflow:hidden}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tab tbody tr{cursor:pointer}#tab tbody tr:hover{background:var(--zone)}
+.fx{display:inline-block;padding:1px 8px;border-radius:4px;font-size:13px;white-space:nowrap}
+.av{font-size:13px;color:var(--mute)}
+.pos{color:light-dark(#166534,#86efac)}.neg{color:light-dark(#b91c1c,#fca5a5)}
+.mais{margin:14px 0;min-height:44px;padding:0 18px;font:600 15px Inter,sans-serif;border-radius:6px;border:1px solid var(--line);background:var(--zone);color:var(--ink);cursor:pointer}
+.ficha{background:var(--zone)}
+.ficha .cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.voltar{font-size:15px}
+.aviso{border-left:4px solid #4292c6;padding:8px 12px;background:var(--bg);margin:12px 0}
+.nota{font-size:13px;color:var(--mute);max-width:110ch}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.dep{display:flex;align-items:center;gap:10px;text-decoration:none}.dep span{text-decoration:underline}
+.foto{flex:none;width:32px;height:42px;object-fit:cover;object-position:top;border-radius:4px;background:var(--line)}
+.foto.g{width:72px;height:96px;border-radius:6px}
+.fcab{display:flex;align-items:center;gap:16px}
+[hidden]{display:none!important}
+.ord{display:inline-grid;gap:4px;font-size:13px;color:var(--mute);margin-top:18px}.ord select{background:var(--zone);color:var(--ink);border-color:var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <nav class="nav"><a href="index.html">IAG</a><a href="emendas.html" aria-current="page">Emendas (IEE)</a><a href="municipios.html" id="navMun" hidden>Municípios</a></nav>
+  <h1>IEE</h1>
+  <p class="sub">Índice de Execução das Emendas</p>
+  <p>Que parte do valor empenhado nas emendas individuais de cada deputado federal foi paga no mesmo ano, de 0 a 100. Quem paga é o Poder Executivo, com o ente que recebe: o IEE mostra o que aconteceu com as emendas, não avalia o trabalho do deputado. Ao lado, o IEE esperado para as mesmas ações orçamentárias separa o efeito do tipo de emenda escolhido.</p>
+  <div class="filtros">
+    <label>Ano do orçamento<select id="fPer"></select></label>
+    <label>Partido atual<select id="fPart"><option value="">Todos</option></select></label>
+    <label>UF<select id="fUf"><option value="">Todas</option></select></label>
+    <label>Faixa<select id="fFx"><option value="">Todas</option></select></label>
+    <label>Deputado<input id="fNome" type="search" placeholder="Buscar nome"></label>
+    <label class="chk"><input id="fInsuf" type="checkbox" checked>Incluir sem nota</label>
+  </div>
+</div></header>
+
+<main>
+<section class="band" id="geral"><div class="wrap">
+  <p id="carregando">Carregando os dados…</p>
+  <p class="aviso" id="provisorio" hidden></p>
+  <div class="nums" id="nums"></div>
+  <div class="dist" id="dist" aria-label="Deputados por faixa do IEE"></div>
+  <div class="leg" id="leg"></div>
+  <h2 style="margin-top:28px">Deputados do maior para o menor IEE</h2>
+  <p class="nota">Ponto: IEE. Traço cinza: IEE esperado para a mesma composição de ações. Tracejado: limites das faixas. Toque num ponto ou numa linha da tabela para abrir a ficha.</p>
+  <svg id="pontos" height="340" role="img" aria-label="IEE e IEE esperado por deputado"></svg>
+  <label class="ord">Ordenar a tabela por <select id="fOrd">
+    <option value="iee">IEE</option><option value="rel">IEE relativo ao esperado</option><option value="mes">Velocidade (mês da metade do pago)</option>
+    <option value="pix">Parte em Pix</option><option value="maior">Concentração no maior município</option><option value="mun">Nº de municípios</option><option value="priv">Parte a entidades privadas</option>
+  </select></label>
+  <div class="scroll" style="margin-top:10px"><table class="stack" id="tab">
+    <thead><tr><th>Deputado</th><th>Partido</th><th>UF</th><th>IEE</th><th>Esperado</th><th>Relativo</th><th>Faixa</th><th>Empenhado (R$ mi)</th><th>Pago no ano (R$ mi)</th><th>Metade do pago</th><th>Pix: dias até a ordem</th><th>Pix</th><th>Municípios</th><th>Maior município</th><th>Entidades privadas</th><th>Avisos</th></tr></thead>
+    <tbody></tbody></table></div>
+  <button class="mais" id="mais" hidden>Mostrar mais</button>
+
+  <h2 style="margin-top:40px">Velocidade e destino</h2>
+  <p class="nota">Medianas dos deputados do filtro com pagamento no período, a partir do arquivo de pagamentos por favorecido da CGU. Velocidade: mês em que o deputado chegou à metade do que recebeu no ano e, nas emendas Pix, dias entre o empenho e a ordem bancária (Transferegov; mediana ponderada pelo valor; o ano em aberto fica sem esse dado, porque a fonte só trazia movimentos até 24/06/2026). Os dias do Pix mostram sobretudo o calendário de pagamento do governo, igual para quase todos (em 2025, quase tudo saiu entre 2 e 7 dias; em 2024, uma parte grande só em dezembro): servem de contexto, não para comparar deputados. Concentração: parte do valor no município que mais recebeu e número de municípios, sem contar o que foi pago a banco mandatário (Banco do Brasil ou Caixa). Pix: parte do empenhado em transferências especiais, que chegam ao ente sem objeto definido.</p>
+  <div class="nums" id="vdNums"></div>
+  <div class="scroll"><table class="stack" id="tabVd"><thead><tr><th>Faixa</th><th>Deputados</th><th>Metade do pago (mês mediano)</th><th>Pix: dias até a ordem</th><th>Pix pago em até 30 dias</th><th>Pix</th><th>Municípios</th><th>Maior município</th><th>Entidades privadas</th><th>Via banco mandatário</th></tr></thead><tbody></tbody></table></div>
+  <p class="nota" style="margin-top:8px">Linhas por faixa do IEE e, abaixo, por faixa do IAG da legislatura (só quem tem nota no IAG).</p>
+
+  <h2 style="margin-top:40px">Execução e alinhamento ao governo</h2>
+  <p class="nota">IEE relativo (pontos acima ou abaixo do esperado para as mesmas ações) contra o IAG ponderado da legislatura, para os deputados do filtro com nota nos dois índices. É uma comparação descritiva: não mostra causa, e o IEE não entra no cálculo do IAG.</p>
+  <div class="scroll"><table class="stack" id="tabIag"><thead><tr><th>Faixa do IAG</th><th>Deputados</th><th>IEE mediano</th><th>Esperado mediano</th><th>Relativo mediano</th></tr></thead><tbody></tbody></table></div>
+  <svg id="cruz" height="340" role="img" aria-label="Dispersão entre IAG ponderado e IEE relativo" style="margin-top:18px"></svg>
+  <div class="leg" id="legIag"></div>
+</div></section>
+
+<section class="band ficha" id="ficha" hidden><div class="wrap">
+  <div class="cab"><h2 id="fNomeDep"></h2><span><a class="voltar" id="fIagLink" href="index.html">Ficha no IAG</a> &nbsp; <a class="voltar" href="#">Voltar à lista</a></span></div>
+  <div id="fCorpo"></div>
+  <h3 style="margin-top:22px">IEE por ano do orçamento</h3>
+  <div class="scroll"><table class="stack" id="tabAnos"><thead><tr><th>Ano</th><th>IEE</th><th>Esperado</th><th>Relativo</th><th>Faixa</th><th>Emendas</th><th>Empenhado (R$ mi)</th><th>Pago no ano (R$ mi)</th><th>Restos a pagar pagos depois (R$ mi)</th><th>Pix</th><th>Metade do pago</th><th>Pix: dias até a ordem</th><th>Municípios</th><th>Maior município</th><th>Entidades privadas</th></tr></thead><tbody></tbody></table></div>
+  <div id="fNotas"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap" id="rodape">Dados abertos da Controladoria-Geral da União.</div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (x, c = 1) => x == null ? '' : x.toFixed(c).replace('.', ',');
+const sinal = x => x == null ? '' : `<span class="${x >= 0 ? 'pos' : 'neg'}">${x >= 0 ? '+' : '−'}${fmt(Math.abs(x))}</span>`;
+const mi = (x, c = 1) => x == null ? '' : x.toLocaleString('pt-BR', {minimumFractionDigits: c, maximumFractionDigits: c});
+const reais = x => x >= 1000 ? 'R$ ' + mi(x / 1000) + ' bi' : 'R$ ' + mi(x) + ' mi';
+const dataBR = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+const pc = (x, c = 1) => x == null ? '' : fmt(x, c) + '%';
+const MES = ['', 'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+let E, porId, limite = 100, linhasAtuais = [];
+const rotulo = p => (p.p === 'legislatura' ? 'Legislatura (orçamentos de 2024 a 2026)' : 'Orçamento de ' + p.p) + (p.provisorio ? ', provisório' : '');
+const per = () => E.periodos.find(p => p.p === $('#fPer').value);
+
+function foto(url, grande) { return url ? `<img class="foto${grande ? ' g' : ''}" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : `<span class="foto${grande ? ' g' : ''}" aria-hidden="true"></span>`; }
+function badge(k) { return k < 0 ? '' : `<span class="fx" style="background:${E.meta.cores[k]};color:${E.meta.texto[k]}">${esc(E.meta.faixas[k])}</span>`; }
+function badgeIag(k) { return k == null || k < 0 ? '' : `<span class="fx" style="background:${E.meta.cores_iag[k]};color:#fff">${esc(E.meta.faixas_iag[k])}</span>`; }
+function mediana(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function opcoes(sel, vals, rot = x => x) { sel.insertAdjacentHTML('beforeend', vals.map(v => `<option value="${esc(v)}">${esc(rot(v))}</option>`).join('')); }
+
+function linha(v) {
+  const dep = E.deputados[v[0]];
+  return {k: v[0], id: dep[0], nome: dep[1], part: dep[2], uf: dep[3], foto: dep[4], iee: v[1], esp: v[2], rel: v[3], fx: v[4], suf: v[5],
+          n: v[6], emp: v[7], pago: v[8], rap: v[9], pix: v[10], mes: v[11], mun: v[12], maior: v[13], maiorNome: v[14], priv: v[15], inter: v[16], dias: v[17], d30: v[18],
+          av: v[5] ? '' : `sem nota: empenhado abaixo de ${fmt(100 * E.meta.amostra_minima_cota, 0)}% da cota`};
+}
+
+function linhas() {
+  const part = $('#fPart').value, uf = $('#fUf').value, fx = $('#fFx').value, nome = $('#fNome').value.trim().toLowerCase(), insuf = $('#fInsuf').checked;
+  return E.valores[$('#fPer').value].map(linha)
+    .filter(r => (!part || r.part === part) && (!uf || r.uf === uf) && (fx === '' || r.fx === +fx) && (insuf || r.suf) && (!nome || r.nome.toLowerCase().includes(nome)))
+    .sort(ordem());
+}
+
+// IEE e relativo só com nota; demais indicadores valem para quem tem pagamento. Vazios vão para o fim.
+const ORD = {iee: [r => r.suf ? r.iee : null, -1], rel: [r => r.suf ? r.rel : null, -1], mes: [r => r.mes, 1], dias: [r => r.dias, 1], pix: [r => r.pix, -1],
+             maior: [r => r.maior, -1], mun: [r => r.mun, -1], priv: [r => r.priv, -1]};
+function ordem() {
+  const [f, dir] = ORD[$('#fOrd').value];
+  return (a, b) => { const x = f(a), y = f(b); if (x == null || y == null) return (x == null) - (y == null) || a.nome.localeCompare(b.nome); return dir * (x - y) || a.nome.localeCompare(b.nome); };
+}
+
+function pintarGeral() {
+  const p = per(), rs = linhasAtuais = linhas(), suf = rs.filter(r => r.suf);
+  $('#provisorio').hidden = !p.provisorio;
+  $('#provisorio').textContent = `Provisório: o orçamento de ${E.meta.ano_aberto} ainda está em execução. A nota se fecha com o arquivo da CGU que traz o exercício encerrado, em janeiro do ano seguinte; até lá, quem recebe pagamentos no fim do ano aparece com IEE menor.`;
+  const emp = rs.reduce((a, r) => a + (r.emp || 0), 0), pago = rs.reduce((a, r) => a + (r.pago || 0), 0);
+  $('#nums').innerHTML = [
+    [rs.length, 'deputados no filtro'], [suf.length, 'com nota'], [suf.length ? fmt(mediana(suf.map(r => r.iee))) : '–', 'IEE mediano do filtro'],
+    [reais(emp), 'empenhado'], [reais(pago), 'pago no próprio ano']
+  ].map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const cont = E.meta.faixas.map((_, k) => suf.filter(r => r.fx === k).length);
+  $('#dist').innerHTML = cont.map((n, k) => n ? `<div style="width:${100 * n / suf.length}%;background:${E.meta.cores[k]};color:${E.meta.texto[k]}" title="${esc(E.meta.faixas[k])}: ${n}">${n}</div>` : '').reverse().join('');
+  desenharPontos(); limite = 100; pintarTabela(); pintarDestino(); pintarCruzamento();
+}
+
+function pintarTabela() {
+  $('#tab tbody').innerHTML = linhasAtuais.slice(0, limite).map(r => `<tr data-id="${r.id}"><td><a class="dep" href="#d-${r.id}">${foto(r.foto)}<span>${esc(r.nome)}</span></a></td><td>${esc(r.part)}</td><td>${esc(r.uf)}</td>
+    <td class="n"><b>${r.suf ? fmt(r.iee) : ''}</b></td><td class="n">${r.suf ? fmt(r.esp) : ''}</td><td class="n">${r.suf ? sinal(r.rel) : ''}</td><td>${badge(r.fx)}</td>
+    <td class="n">${mi(r.emp)}</td><td class="n">${mi(r.pago)}</td><td>${r.mes ? MES[r.mes] : ''}</td><td class="n">${r.dias ?? ''}</td><td class="n">${pc(r.pix, 0)}</td><td class="n">${r.mun ?? ''}</td>
+    <td>${r.maiorNome ? esc(r.maiorNome) + ' (' + fmt(r.maior, 0) + '%)' : ''}</td><td class="n">${pc(r.priv)}</td><td class="av">${esc(r.av)}</td></tr>`).join('');
+  $('#mais').hidden = linhasAtuais.length <= limite;
+  $('#mais').textContent = `Mostrar mais (${linhasAtuais.length - limite} restantes)`;
+}
+
+function desenharPontos() {
+  const svg = $('#pontos'), W = svg.clientWidth || 700, H = 340, m = {l: 34, r: 8, t: 10, b: 22};
+  const suf = linhasAtuais.filter(r => r.suf).sort((a, b) => b.iee - a.iee), n = suf.length;
+  const x = i => m.l + (W - m.l - m.r) * (n < 2 ? .5 : i / (n - 1)), y = v => m.t + (H - m.t - m.b) * (1 - v / 100);
+  let s = [0, 25, 50, 75, 100].map(v => `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+  s += E.meta.cortes.map(c => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(c)}" y2="${y(c)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>`).join('');
+  const r = n > 300 ? 2.4 : n > 80 ? 3 : 4.5, t = n > 300 ? 2 : 5;
+  s += suf.map((d, i) => `<g data-id="${d.id}" style="cursor:pointer"><title>${esc(d.nome)} (${esc(d.part)}-${esc(d.uf)}): IEE ${fmt(d.iee)}; esperado ${fmt(d.esp)}</title>
+    <line x1="${x(i) - t}" x2="${x(i) + t}" y1="${y(d.esp)}" y2="${y(d.esp)}" stroke="#8a929b" stroke-width="2"/>
+    <circle cx="${x(i)}" cy="${y(d.iee)}" r="${r}" fill="${E.meta.cores[d.fx]}" stroke="#08306b" stroke-opacity=".35"/></g>`).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.color = 'var(--ink)'; svg.innerHTML = s;
+}
+
+function pintarDestino() {
+  const rs = linhasAtuais.filter(r => r.emp > 0);
+  const md = (g, f) => mediana(g.map(f).filter(v => v != null));
+  const mesMd = g => { const m = md(g, r => r.mes); return m == null ? '' : MES[Math.round(m)]; };
+  $('#vdNums').innerHTML = [
+    [mesMd(rs) || '–', 'mês mediano em que se chegou à metade do pago'], [md(rs, r => r.dias) == null ? '–' : fmt(md(rs, r => r.dias), 0) + ' dias', 'do empenho à ordem bancária no Pix (mediana)'], [rs.length ? pc(md(rs, r => r.pix), 0) : '–', 'do empenhado em Pix (mediana)'],
+    [rs.length ? fmt(md(rs, r => r.mun), 0) : '–', 'municípios por deputado (mediana)'], [rs.length ? pc(md(rs, r => r.maior), 0) : '–', 'no maior município (mediana)'],
+    [rs.length ? pc(md(rs, r => r.priv)) : '–', 'a entidades privadas (mediana)']
+  ].map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const lin = (rot, g) => `<tr><td>${rot}</td><td class="n">${g.length}</td><td>${mesMd(g)}</td><td class="n">${md(g, r => r.dias) == null ? '' : fmt(md(g, r => r.dias), 0)}</td><td class="n">${pc(md(g, r => r.d30), 0)}</td><td class="n">${pc(md(g, r => r.pix), 0)}</td><td class="n">${fmt(md(g, r => r.mun), 0)}</td><td class="n">${pc(md(g, r => r.maior), 0)}</td><td class="n">${pc(md(g, r => r.priv))}</td><td class="n">${pc(md(g, r => r.inter), 0)}</td></tr>`;
+  const porIee = [...E.meta.faixas.keys()].reverse().map(k => [badge(k), rs.filter(r => r.suf && r.fx === k)]);
+  const porIag = [...E.meta.faixas_iag.keys()].reverse().map(k => [badgeIag(k), rs.filter(r => E.iag[r.k] && E.iag[r.k][1] === k)]);
+  $('#tabVd tbody').innerHTML = [...porIee, ...porIag].filter(g => g[1].length).map(([rot, g]) => lin(rot, g)).join('')
+    + (rs.length ? lin('<b>todos no filtro</b>', rs) : '<tr><td colspan="10">Ninguém no filtro com pagamento no período.</td></tr>');
+}
+
+function pintarCruzamento() {
+  const rs = linhasAtuais.filter(r => r.suf && E.iag[r.k]);
+  const grupos = [...E.meta.faixas_iag.keys()].reverse().map(k => [k, rs.filter(r => E.iag[r.k][1] === k)]).filter(g => g[1].length);
+  $('#tabIag tbody').innerHTML = grupos.map(([k, g]) => `<tr><td>${badgeIag(k)}</td><td class="n">${g.length}</td><td class="n">${fmt(mediana(g.map(r => r.iee)))}</td><td class="n">${fmt(mediana(g.map(r => r.esp)))}</td><td class="n">${sinal(mediana(g.map(r => r.rel)))}</td></tr>`).join('')
+    + (rs.length ? `<tr><td><b>todos no filtro</b></td><td class="n">${rs.length}</td><td class="n">${fmt(mediana(rs.map(r => r.iee)))}</td><td class="n">${fmt(mediana(rs.map(r => r.esp)))}</td><td class="n">${sinal(mediana(rs.map(r => r.rel)))}</td></tr>` : '<tr><td colspan="5">Ninguém no filtro com nota nos dois índices.</td></tr>');
+  const svg = $('#cruz'), W = svg.clientWidth || 700, H = 340, m = {l: 44, r: 10, t: 10, b: 36};
+  const rels = rs.map(r => r.rel), lo = Math.min(-20, Math.floor(Math.min(...rels, 0) / 10) * 10), hi = Math.max(20, Math.ceil(Math.max(...rels, 0) / 10) * 10);
+  const x = v => m.l + (W - m.l - m.r) * v / 100, y = v => m.t + (H - m.t - m.b) * (hi - v) / (hi - lo);
+  const passo = (hi - lo) > 80 ? 20 : 10;
+  let s = '';
+  for (let v = lo; v <= hi; v += passo) s += `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${v}</text><line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="${v === 0 ? .45 : .08}"/>`;
+  s += [0, 25, 50, 75, 100].map(v => `<text x="${x(v)}" y="${H - 18}" text-anchor="middle">${v}</text>`).join('');
+  s += `<text x="${(W + m.l) / 2}" y="${H - 2}" text-anchor="middle">IAG ponderado da legislatura</text>`;
+  s += rs.map(d => { const [g, k] = E.iag[d.k]; return `<g data-id="${d.id}" style="cursor:pointer"><title>${esc(d.nome)} (${esc(d.part)}-${esc(d.uf)}): IAG ${fmt(g)}; IEE ${fmt(d.iee)}, ${d.rel >= 0 ? '+' : ''}${fmt(d.rel)} vs. esperado</title><circle cx="${x(g)}" cy="${y(d.rel)}" r="3.2" fill="${E.meta.cores_iag[k]}" fill-opacity=".85"/></g>`; }).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.color = 'var(--ink)'; svg.innerHTML = s;
+}
+
+function abrirFicha(id) {
+  const k = porId.get(id); if (k == null) return;
+  const dep = E.deputados[k], p = per(), v = E.valores[p.p].find(z => z[0] === k);
+  $('#geral').hidden = true; $('#ficha').hidden = false; window.scrollTo(0, 0);
+  $('#fNomeDep').innerHTML = `<span class="fcab">${foto(dep[4], true)}<span>${esc(dep[1])}${dep[2] ? ' · ' + esc(dep[2]) + '-' : ' · '}${esc(dep[3])}</span></span>`;
+  $('#fIagLink').href = 'index.html#d-' + id; $('#fIagLink').hidden = !E.iag[k] && !dep[2];
+  let h = '';
+  if (!v) h = `<p class="aviso">Sem emendas individuais próprias em: ${esc(rotulo(p))}.</p>`;
+  else {
+    const r = linha(v);
+    h = r.suf ? `<p style="margin:10px 0">${badge(r.fx)} <span class="nota">${esc(rotulo(p))}</span></p>
+      <div class="nums">${[[fmt(r.iee), `IEE (mediana da Câmara: ${fmt(p.mediana)})`], [fmt(r.esp), 'IEE esperado para as mesmas ações'], [(r.rel >= 0 ? '+' : '−') + fmt(Math.abs(r.rel)), 'pontos em relação ao esperado'], [reais(r.pago), 'pago no próprio ano'], [fmt(r.pix, 0) + '%', 'do empenhado em Pix']]
+        .map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>`
+      : `<p class="aviso">Sem nota em ${esc(rotulo(p))}: empenhou ${reais(r.emp)}, abaixo de ${fmt(100 * E.meta.amostra_minima_cota, 0)}% da cota (${reais(p.cota)}).</p>`;
+    if (E.iag[k]) h += `<p class="nota">IAG ponderado da legislatura: ${fmt(E.iag[k][0])} ${badgeIag(E.iag[k][1])}</p>`;
+  }
+  $('#fCorpo').innerHTML = h;
+  const anos = E.periodos.filter(q => q.p !== 'legislatura').map(q => [q, E.valores[q.p].find(z => z[0] === k)]).filter(a => a[1]).reverse();
+  const leg = E.valores.legislatura.find(z => z[0] === k);
+  const tr = (rot, r) => `<tr><td>${rot}</td><td class="n"><b>${r.suf ? fmt(r.iee) : ''}</b></td><td class="n">${r.suf ? fmt(r.esp) : ''}</td><td class="n">${r.suf ? sinal(r.rel) : ''}</td><td>${badge(r.fx)}</td><td class="n">${r.n}</td><td class="n">${mi(r.emp)}</td><td class="n">${mi(r.pago)}</td><td class="n">${mi(r.rap)}</td>
+    <td class="n">${r.pix == null ? '' : fmt(r.pix, 0) + '%'}</td><td>${r.mes ? MES[r.mes] : ''}</td><td class="n">${r.dias ?? ''}</td><td class="n">${r.mun ?? ''}</td><td>${r.maiorNome ? esc(r.maiorNome) + ' (' + fmt(r.maior, 0) + '%)' : ''}</td><td class="n">${r.priv == null ? '' : fmt(r.priv) + '%'}</td></tr>`;
+  const outros = (E.anos[k] || []).filter(a => a[0] === 2023 && a[1] > 0);
+  $('#tabAnos tbody').innerHTML = anos.map(([q, z]) => tr(q.p + (q.provisorio ? ' (provisório)' : ''), linha(z))).join('')
+    + (leg ? tr('<b>2024 a 2026</b>', linha(leg)) : '')
+    + outros.map(a => `<tr><td>2023*</td><td></td><td></td><td></td><td></td><td class="n">${a[1]}</td><td class="n">${mi(a[2])}</td><td class="n">${mi(a[3])}</td><td class="n">${mi(a[4])}</td><td colspan="6" class="av">sem nota</td></tr>`).join('')
+    || '<tr><td colspan="15">Nenhuma emenda individual própria nos orçamentos de 2023 a 2026.</td></tr>';
+  const notas = [];
+  const her = (E.anos[k] || []).filter(a => a[5] > 0);
+  if (her.length) notas.push(`Recebeu também ${her.reduce((a, l) => a + l[5], 0)} emenda(s) herdada(s) de ex-parlamentar (${her.map(l => l[0]).join(', ')}), com ${reais(her.reduce((a, l) => a + l[6], 0))} empenhados e ${reais(her.reduce((a, l) => a + l[7], 0))} pagos no ano. Ficam fora do IEE.`);
+  if (outros.length) notas.push('* O orçamento de 2023 foi emendado em 2022, pela legislatura anterior: aparece aqui, mas sem nota.');
+  const inter = anos.map(([q, z]) => [q.p, linha(z).inter]).filter(a => a[1] >= 10);
+  if (inter.length) notas.push(`Destino incompleto: parte dos pagamentos foi feita a banco mandatário (Banco do Brasil ou Caixa), sem o município final (${inter.map(a => a[0] + ': ' + fmt(a[1], 0) + '%').join('; ')}).`);
+  notas.push('"Pix: dias até a ordem" é a mediana, ponderada pelo valor, dos dias entre o empenho e a ordem bancária das emendas Pix (Transferegov); o ano em aberto fica sem esse dado.');
+  notas.push('"Metade do pago" é o mês em que o deputado chegou à metade do que recebeu no ano. Municípios, maior município e entidades privadas vêm do arquivo de pagamentos por favorecido da CGU.');
+  $('#fNotas').innerHTML = notas.map(t => `<p class="nota">${t}</p>`).join('');
+}
+
+function rota() {
+  const h = location.hash.match(/^#d-(\d+)$/);
+  if (h) abrirFicha(+h[1]); else { $('#ficha').hidden = true; $('#geral').hidden = false; }
+}
+
+function iniciar(dados) {
+  E = dados; $('#navMun').hidden = !E.meta.pagina_municipios; porId = new Map(E.deputados.map((d, k) => [d[0], k]));
+  opcoes($('#fPer'), E.periodos.map(p => p.p), p => rotulo(E.periodos.find(q => q.p === p)));
+  $('#fPer').value = (E.periodos.find(p => !p.provisorio) || E.periodos[0]).p;  // abre no último ano fechado
+  opcoes($('#fPart'), [...new Set(E.deputados.map(d => d[2]).filter(Boolean))].sort());
+  opcoes($('#fUf'), [...new Set(E.deputados.map(d => d[3]))].sort());
+  [...E.meta.faixas.keys()].reverse().forEach(k => $('#fFx').insertAdjacentHTML('beforeend', `<option value="${k}">${esc(E.meta.faixas[k])}</option>`));
+  const c = E.meta.cortes;
+  $('#leg').innerHTML = E.meta.faixas.map((f, k) => `<span><i style="background:${E.meta.cores[k]}"></i>${esc(f)} ${k === 0 ? '< ' + fmt(c[0]) : k === c.length ? '≥ ' + fmt(c[k - 1]) : fmt(c[k - 1]) + ' a ' + fmt(c[k])}</span>`).reverse().join('');
+  $('#legIag').innerHTML = E.meta.faixas_iag.map((f, k) => `<span><i style="background:${E.meta.cores_iag[k]}"></i>${esc(f)}</span>`).reverse().join('') + '<span>cor: faixa do IAG</span>';
+  $('#rodape').innerHTML = `Emendas: <a href="${esc(E.meta.fonte_url)}">Controladoria-Geral da União, Portal da Transparência</a>${E.meta.data_base ? `, arquivo de ${dataBR(E.meta.data_base)}` : ''}. Só emendas individuais próprias (finalidade definida e transferências especiais, as "emendas Pix") dos deputados da 57ª legislatura, ligadas ao id da Câmara pelo nome do autor. IEE = pago no próprio ano ÷ empenhado; restos a pagar ficam fora. Esperado: taxa de pagamento de todas as emendas dos deputados com a mesma ação orçamentária, ano e tipo. Sem nota quando o empenhado é menor que ${fmt(100 * E.meta.amostra_minima_cota, 0)}% da cota do ano. Faixas fixas na legislatura (cortes de Jenks nos anos fechados). Método versão ${esc(E.meta.versao)}; o IEE é um módulo à parte e não entra no cálculo do IAG.${E.meta.repositorio ? ` <a href="${esc(E.meta.repositorio)}">Código</a>.` : ''}`;
+  $('#fOrd').addEventListener('change', () => { linhasAtuais = linhas(); limite = 100; pintarTabela(); });
+  for (const id of ['#fPer', '#fPart', '#fUf', '#fFx', '#fInsuf']) $(id).addEventListener('change', () => { if (location.hash.startsWith('#d-')) rota(); pintarGeral(); });
+  $('#fNome').addEventListener('input', pintarGeral);
+  $('#mais').addEventListener('click', () => { limite += 200; pintarTabela(); });
+  $('#tab').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr && !e.target.closest('a')) location.hash = 'd-' + tr.dataset.id; });
+  for (const id of ['#pontos', '#cruz']) $(id).addEventListener('click', e => { const g = e.target.closest('g[data-id]'); if (g) location.hash = 'd-' + g.dataset.id; });
+  window.addEventListener('hashchange', rota);
+  const ro = new ResizeObserver(() => { if (!$('#geral').hidden) { desenharPontos(); pintarCruzamento(); } });
+  ro.observe(document.body);
+  $('#carregando').remove();
+  pintarGeral(); rota();
+}
+
+(async () => {
+  try {
+    const r = await fetch('emendas.json', {cache: 'no-cache'}); const leitor = r.body.getReader(); const partes = []; let n = 0;
+    for (;;) { const {done, value} = await leitor.read(); if (done) break; partes.push(value); n += value.length; $('#carregando').textContent = `Carregando os dados… ${(n / 1048576).toFixed(1).replace('.', ',')} MB`; }
+    const b = new Uint8Array(n); let o = 0; for (const p of partes) { b.set(p, o); o += p.length; }
+    iniciar(JSON.parse(new TextDecoder().decode(b)));
+  } catch (e) { $('#carregando').textContent = 'Não foi possível carregar os dados: ' + e.message; }
+}
+)();
+}
+</script>
+</body>
+</html>

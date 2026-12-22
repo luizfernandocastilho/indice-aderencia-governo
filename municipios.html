@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emendas por município</title>
+<meta name="claude:search" content="Painel de emendas parlamentares por município: quanto cada município recebeu, por habitante, nos orçamentos de 2024 a 2026, com a lista de autores (deputados, senadores, bancadas e comissões). Filtros por UF, porte, município e autor, gráfico de população contra valor por habitante e ficha de cada município. Página irmã dos painéis do IAG e do IEE, em tons de azul.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#16181b,#e8eaed);--mute:light-dark(#5b626b,#9aa2ab);--line:light-dark(#e3e6ea,#2a2f35);--zone:light-dark(#f3f5f7,#181c20);--band:#1d4ed8;--acc:light-dark(#1d4ed8,#93c5fd);--bar:light-dark(#2171b5,#6baed6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
+a{color:var(--acc)}
+.band{padding:clamp(22px,3.4vw,44px) max(4vw,16px)}
+.top{background:var(--band);color:#f2f3f5}
+.top p{max-width:74ch;color:#dbeafe;margin:.6em 0 0}
+.top .sub{font:600 clamp(18px,2.2vw,24px)/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;margin:.3em 0 0}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.nav a{color:#dbeafe;text-decoration:none;padding:8px 14px;border-radius:6px;border:1px solid #93c5fd;min-height:40px;display:inline-flex;align-items:center}.nav a[aria-current]{background:#fff;color:#1d4ed8;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto}
+.filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:20px}
+.filtros label{display:grid;gap:4px;font-size:13px;color:#eff6ff}
+select,input[type=search]{font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid #444b53;background:#2a2f35;color:#f2f3f5;max-width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:#93c5fd}
+.chk{display:flex!important;align-items:center;gap:8px;min-height:44px}
+:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin:4px 0 18px}
+.num b{display:block;font:600 clamp(26px,3.2vw,38px)/1.1 "Space Grotesk",sans-serif}
+.num span{font-size:13px;color:var(--mute)}
+svg{display:block;width:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tab tbody tr{cursor:pointer}#tab tbody tr:hover{background:var(--zone)}
+.barra{display:grid;grid-template-columns:9em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.barra i{display:block;height:22px;background:var(--bar);border-radius:3px}
+.barra b{font-variant-numeric:tabular-nums;text-align:right}
+.mais{margin:14px 0;min-height:44px;padding:0 18px;font:600 15px Inter,sans-serif;border-radius:6px;border:1px solid var(--line);background:var(--zone);color:var(--ink);cursor:pointer}
+.ficha{background:var(--zone)}
+.ficha .cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.aviso{border-left:4px solid #4292c6;padding:8px 12px;background:var(--bg);margin:12px 0}
+.nota{font-size:13px;color:var(--mute);max-width:110ch}
+.ord{display:inline-grid;gap:4px;font-size:13px;color:var(--mute);margin-top:18px}.ord select{background:var(--zone);color:var(--ink);border-color:var(--line)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.barra{grid-template-columns:6.5em minmax(0,1fr) 5.5em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <nav class="nav"><a href="index.html">IAG</a><a href="emendas.html">Emendas (IEE)</a><a href="municipios.html" aria-current="page">Municípios</a></nav>
+  <h1>Emendas por habitante</h1>
+  <p class="sub">Quanto cada município recebeu, para o tamanho da sua população</p>
+  <p>Valor pago a prefeituras, fundos municipais, entidades e pessoas de cada município, de emendas individuais, de bancada e de comissão dos orçamentos de 2024 a 2026, dividido pela população estimada pelo IBGE. A ficha de cada município mostra quem são os autores.</p>
+  <div class="filtros">
+    <label>UF<select id="fUf"><option value="">Todas</option></select></label>
+    <label>Porte<select id="fPorte"><option value="">Todos</option></select></label>
+    <label>Município<input id="fNome" type="search" placeholder="Buscar município"></label>
+    <label>Autor<input id="fAutor" type="search" placeholder="Deputado, senador, bancada…" list="listaAutores"></label>
+    <label class="chk"><input id="fCom" type="checkbox" checked>Só municípios com emenda</label>
+  </div>
+  <datalist id="listaAutores"></datalist>
+</div></header>
+
+<main>
+<section class="band" id="geral"><div class="wrap">
+  <p id="carregando">Carregando os dados…</p>
+  <p class="aviso" id="autorAviso" hidden></p>
+  <div class="nums" id="nums"></div>
+  <p class="nota" id="cobertura"></p>
+  <h2 style="margin-top:28px">Quanto menor o município, mais emenda por habitante</h2>
+  <p class="nota">Valor por habitante mediano em cada porte de município, no filtro atual.</p>
+  <div id="portes"></div>
+  <h3 style="margin-top:26px">População × valor por habitante</h3>
+  <p class="nota">Cada ponto é um município; os dois eixos estão em escala logarítmica. Toque num ponto para abrir a ficha.</p>
+  <svg id="disp" height="360" role="img" aria-label="Dispersão entre população e valor de emendas por habitante"></svg>
+  <label class="ord">Ordenar a tabela por <select id="fOrd">
+    <option value="ph">Valor por habitante</option><option value="v">Valor recebido</option><option value="pop">População</option><option value="na">Número de autores</option><option value="va">Valor dos autores filtrados</option>
+  </select></label>
+  <div class="scroll" style="margin-top:10px"><table class="stack" id="tab">
+    <thead><tr><th>Município</th><th>UF</th><th>População</th><th>Recebido (R$ mi)</th><th>R$ por habitante</th><th>Índice (100 = mediana)</th><th>Autores</th><th>Maior autor</th><th>Individuais</th><th>Bancada</th><th>Comissão</th><th>Entidades privadas</th><th id="thAutor" hidden>Dos autores filtrados (R$ mi)</th></tr></thead>
+    <tbody></tbody></table></div>
+  <button class="mais" id="mais" hidden>Mostrar mais</button>
+</div></section>
+
+<section class="band ficha" id="ficha" hidden><div class="wrap">
+  <div class="cab"><h2 id="mNome"></h2><a href="#">Voltar à lista</a></div>
+  <div class="nums" id="mNums" style="margin-top:16px"></div>
+  <h3 style="margin-top:10px">Autores das emendas pagas ao município</h3>
+  <div class="scroll"><table class="stack" id="tabAut"><thead><tr><th>Autor</th><th>Tipo</th><th>Valor (R$ mi)</th><th>Parte do município</th><th>Ficha</th></tr></thead><tbody></tbody></table></div>
+  <p class="nota" id="mNota"></p>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap" id="rodape"></div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (x, c = 1) => x == null ? '' : x.toLocaleString('pt-BR', {minimumFractionDigits: c, maximumFractionDigits: c});
+const int = x => x == null ? '' : x.toLocaleString('pt-BR');
+const pc = x => x == null ? '' : fmt(x, 0) + '%';
+const reais = x => x >= 1000 ? 'R$ ' + fmt(x / 1000) + ' bi' : 'R$ ' + fmt(x) + ' mi';
+const sem = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const TIPO = {deputado: 'deputado(a)', senador: 'senador(a)', bancada: 'bancada', 'comissão': 'comissão', relator: 'relator', sem_casamento: 'parlamentar sem ligação'};
+let M, porCod, porMun, limite = 100, linhasAtuais = [], autoresSel = null;
+
+function mediana(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+function linha(k) {
+  const v = M.municipios[k];
+  const lista = porMun[k] || [];
+  const top = lista[0];
+  const r = {k, cod: v[0], nome: v[1], uf: v[2], pop: v[3], val: v[4] || 0, ph: v[5], ind: v[6], porte: v[7], na: v[8], ind_: v[9], banc: v[10], com: v[11], priv: v[12],
+             maior: top ? M.autores[top[0]][0] : '', maiorPct: top && v[4] ? 100 * top[1] / v[4] : null, va: null};
+  if (autoresSel) r.va = lista.filter(([a]) => autoresSel.has(a)).reduce((s, [, x]) => s + x, 0);
+  return r;
+}
+
+function linhas() {
+  const uf = $('#fUf').value, porte = $('#fPorte').value, nome = sem($('#fNome').value.trim()), com = $('#fCom').checked;
+  const termo = sem($('#fAutor').value.trim());
+  autoresSel = termo ? new Set(M.autores.map((a, i) => sem(a[0]).includes(termo) ? i : -1).filter(i => i >= 0)) : null;
+  const ord = $('#fOrd').value;
+  return M.municipios.map((_, k) => linha(k))
+    .filter(r => (!uf || r.uf === uf) && (porte === '' || r.porte === +porte) && (!nome || sem(r.nome).includes(nome)) && (!com || r.val > 0) && (!autoresSel || r.va > 0))
+    .sort((a, b) => ((b[ord] ?? -1) - (a[ord] ?? -1)) || a.nome.localeCompare(b.nome));
+}
+
+function pintarGeral() {
+  const rs = linhasAtuais = linhas(), com = rs.filter(r => r.val > 0);
+  const tot = rs.reduce((s, r) => s + r.val, 0), pop = rs.reduce((s, r) => s + (r.pop || 0), 0);
+  $('#thAutor').hidden = !autoresSel;
+  $('#autorAviso').hidden = !autoresSel;
+  if (autoresSel) {
+    const nomes = [...autoresSel].slice(0, 6).map(a => M.autores[a][0]);
+    const va = rs.reduce((s, r) => s + (r.va || 0), 0);
+    $('#autorAviso').textContent = `Autor: ${nomes.join('; ')}${autoresSel.size > 6 ? ` e mais ${autoresSel.size - 6}` : ''}. ${rs.length} municípios receberam ${reais(va)} desses autores.`;
+  }
+  $('#nums').innerHTML = [
+    [int(rs.length), 'municípios no filtro'], [int(com.length), 'receberam emendas'], [reais(tot), 'recebido no filtro'],
+    [com.length ? 'R$ ' + fmt(mediana(com.map(r => r.ph)), 0) : '–', 'por habitante, mediana dos municípios'], [pop ? 'R$ ' + fmt(1e6 * tot / pop, 0) : '–', 'por habitante, no conjunto do filtro']
+  ].map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const grupos = M.meta.portes.map((p, i) => [p, com.filter(r => r.porte === i)]).filter(g => g[1].length);
+  const meds = grupos.map(([, g]) => mediana(g.map(r => r.ph))), maxm = Math.max(...meds, 1);
+  $('#portes').innerHTML = grupos.map(([p, g], i) => `<div class="barra"><span>${esc(p)} <span class="nota">(${int(g.length)})</span></span><i style="width:${100 * meds[i] / maxm}%"></i><b>R$ ${fmt(meds[i], 0)}</b></div>`).join('');
+  desenhar(); limite = 100; pintarTabela();
+}
+
+function pintarTabela() {
+  const rs = linhasAtuais.slice(0, limite);
+  $('#tab tbody').innerHTML = rs.map(r => `<tr data-k="${r.cod}"><td><a href="#m-${r.cod}">${esc(r.nome)}</a></td><td>${esc(r.uf)}</td><td class="n">${int(r.pop)}</td><td class="n">${fmt(r.val)}</td><td class="n"><b>${r.ph == null ? '' : fmt(r.ph, 0)}</b></td><td class="n">${r.val ? fmt(r.ind, 0) : ''}</td>
+    <td class="n">${r.na || ''}</td><td>${r.maior ? esc(r.maior) + ' (' + pc(r.maiorPct) + ')' : ''}</td><td class="n">${pc(r.ind_)}</td><td class="n">${pc(r.banc)}</td><td class="n">${pc(r.com)}</td><td class="n">${pc(r.priv)}</td>${autoresSel ? `<td class="n">${fmt(r.va)}</td>` : ''}</tr>`).join('')
+    || '<tr><td colspan="12">Nenhum município no filtro.</td></tr>';
+  $('#mais').hidden = linhasAtuais.length <= limite;
+  $('#mais').textContent = `Mostrar mais (${int(linhasAtuais.length - limite)} restantes)`;
+}
+
+function desenhar() {
+  const svg = $('#disp'), W = svg.clientWidth || 700, H = 360, m = {l: 54, r: 10, t: 10, b: 36};
+  const rs = linhasAtuais.filter(r => r.val > 0 && r.pop && r.ph > 0);
+  const lx = [500, 1e7 * 2], ly = [1, 5e4];
+  const x = v => m.l + (W - m.l - m.r) * (Math.log10(v) - Math.log10(lx[0])) / (Math.log10(lx[1]) - Math.log10(lx[0]));
+  const y = v => m.t + (H - m.t - m.b) * (1 - (Math.log10(Math.max(v, ly[0])) - Math.log10(ly[0])) / (Math.log10(ly[1]) - Math.log10(ly[0])));
+  let s = [1, 10, 100, 1000, 10000].map(v => `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v >= 1000 ? fmt(v / 1000, 0) + ' mil' : v}</text><line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".08"/>`).join('');
+  s += [1000, 10000, 100000, 1e6, 1e7].map(v => `<text x="${x(v)}" y="${H - 18}" text-anchor="middle">${v >= 1e6 ? fmt(v / 1e6, 0) + ' mi' : fmt(v / 1000, 0) + ' mil'}</text>`).join('');
+  s += `<text x="${(W + m.l) / 2}" y="${H - 2}" text-anchor="middle">População (habitantes)</text><text x="${m.l + 4}" y="${m.t + 10}">R$ por habitante</text>`;
+  const med = M.meta.mediana_por_habitante;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(med)}" y2="${y(med)}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="4 4"/><text x="${W - m.r - 4}" y="${y(med) - 5}" text-anchor="end">mediana do Brasil: R$ ${fmt(med, 0)}</text>`;
+  const r = rs.length > 1500 ? 1.8 : 3;
+  s += rs.map(d => `<circle data-k="${d.cod}" cx="${x(d.pop).toFixed(1)}" cy="${y(d.ph).toFixed(1)}" r="${r}" fill="var(--bar)" fill-opacity=".55" style="cursor:pointer"><title>${esc(d.nome)} (${esc(d.uf)}): ${int(d.pop)} hab., R$ ${fmt(d.ph, 0)} por habitante</title></circle>`).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.color = 'var(--ink)'; svg.innerHTML = s;
+}
+
+function abrir(cod) {
+  const k = porCod.get(cod); if (k == null) return;
+  const r = linha(k);
+  $('#geral').hidden = true; $('#ficha').hidden = false; window.scrollTo(0, 0);
+  $('#mNome').textContent = `${r.nome} (${r.uf})`;
+  $('#mNums').innerHTML = [[int(r.pop), `habitantes (estimativa IBGE ${M.meta.ano_populacao})`], [reais(r.val), 'recebido'], [r.ph == null ? '–' : 'R$ ' + fmt(r.ph, 0), 'por habitante'],
+    [r.val ? fmt(r.ind, 0) : '–', 'índice (100 = mediana dos municípios)'], [r.na, 'autores']].map(([b, s]) => `<div class="num"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('#tabAut tbody').innerHTML = (porMun[k] || []).map(([a, v]) => { const au = M.autores[a];
+    return `<tr><td>${esc(au[0])}</td><td>${esc(TIPO[au[1]] || au[1])}</td><td class="n">${fmt(v, 2)}</td><td class="n">${r.val ? pc(100 * v / r.val) : ''}</td><td>${au[2] ? `<a href="emendas.html#d-${au[2]}">IEE</a> · <a href="index.html#d-${au[2]}">IAG</a>` : ''}</td></tr>`; }).join('')
+    || '<tr><td colspan="5">Nenhuma emenda paga a favorecidos deste município nos orçamentos de 2024 a 2026.</td></tr>';
+  $('#mNota').textContent = 'Inclui o que foi pago até a data do arquivo da CGU, inclusive restos a pagar. Não inclui pagamentos feitos a banco mandatário (que não dizem o município final) nem a órgãos estaduais, que atendem o estado inteiro.';
+}
+
+function rota() { const h = location.hash.match(/^#m-(\d+)$/); if (h) abrir(+h[1]); else { $('#ficha').hidden = true; $('#geral').hidden = false; } }
+
+function iniciar(d) {
+  M = d; porCod = new Map(M.municipios.map((v, k) => [v[0], k]));
+  porMun = {}; for (const [k, a, v] of M.pares) (porMun[k] ||= []).push([a, v]);
+  for (const k in porMun) porMun[k].sort((p, q) => q[1] - p[1]);
+  $('#fUf').insertAdjacentHTML('beforeend', [...new Set(M.municipios.map(v => v[2]))].sort().map(u => `<option>${esc(u)}</option>`).join(''));
+  $('#fPorte').insertAdjacentHTML('beforeend', M.meta.portes.map((p, i) => `<option value="${i}">${esc(p)}</option>`).join(''));
+  $('#listaAutores').innerHTML = [...new Set(M.autores.map(a => a[0]))].sort().map(n => `<option value="${esc(n)}">`).join('');
+  const cob = Object.fromEntries(M.meta.cobertura.map(([e, v, p]) => [e, [v, p]])), g = e => cob[e] || [0, 0];
+  const dentro = g('municipal')[1] + g('privada')[1];
+  $('#cobertura').textContent = `Cobertura: ${fmt(dentro)}% do valor pago de emendas desses orçamentos tem município identificado e entra aqui. Ficam fora ${fmt(g('intermediário')[1])}% pagos a banco mandatário (Banco do Brasil ou Caixa, sem o município final), ${fmt(g('estadual')[1])}% pagos a órgãos estaduais e ${fmt(g('federal ou outra')[1] + g('sem informação')[1])}% de outros favorecidos.`;
+  $('#rodape').innerHTML = `Emendas: <a href="${esc(M.meta.fonte_url)}">CGU, Portal da Transparência</a>, pagamentos por favorecido. População: <a href="${esc(M.meta.ibge_url)}">IBGE, estimativa de ${M.meta.ano_populacao}</a>. Valor por habitante = recebido ÷ população; índice = valor por habitante ÷ mediana dos municípios que receberam × 100. Municípios ligados ao código do IBGE pelo nome e UF, com uma tabela de grafias e nomes antigos. Módulo à parte do IAG.`;
+  for (const id of ['#fUf', '#fPorte', '#fCom', '#fOrd']) $(id).addEventListener('change', () => { if (location.hash) location.hash = ''; pintarGeral(); });
+  for (const id of ['#fNome', '#fAutor']) $(id).addEventListener('input', () => { if (location.hash) location.hash = ''; pintarGeral(); });
+  $('#mais').addEventListener('click', () => { limite += 200; pintarTabela(); });
+  $('#tab').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr && !e.target.closest('a')) location.hash = 'm-' + tr.dataset.k; });
+  $('#disp').addEventListener('click', e => { const c = e.target.closest('circle[data-k]'); if (c) location.hash = 'm-' + c.dataset.k; });
+  window.addEventListener('hashchange', rota);
+  const ro = new ResizeObserver(() => { if (!$('#geral').hidden) desenhar(); });
+  ro.observe(document.body);
+  $('#carregando').remove();
+  pintarGeral(); rota();
+}
+
+(async () => {
+  try {
+    const r = await fetch('municipios.json', {cache: 'no-cache'}); const leitor = r.body.getReader(); const partes = []; let n = 0;
+    for (;;) { const {done, value} = await leitor.read(); if (done) break; partes.push(value); n += value.length; $('#carregando').textContent = `Carregando os dados… ${(n / 1048576).toFixed(1).replace('.', ',')} MB`; }
+    const b = new Uint8Array(n); let o = 0; for (const p of partes) { b.set(p, o); o += p.length; }
+    iniciar(JSON.parse(new TextDecoder().decode(b)));
+  } catch (e) { $('#carregando').textContent = 'Não foi possível carregar os dados: ' + e.message; }
+})();
+}
+</script>
+</body>
+</html>

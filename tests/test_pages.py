@@ -65,3 +65,12 @@ def test_sem_painel_gerado_avisa(repo, tmp_path):
     local, _, _ = repo
     with pytest.raises(FileNotFoundError):
         pages.publicar(tmp_path / "nao-existe", copia=local / "dados" / "gh-pages")
+
+
+def test_envia_paginas_de_emendas_e_municipios(repo):
+    local, remoto, painel = repo
+    for nome in pages.OPCIONAIS:
+        (painel / nome).write_text("x")
+    pages.publicar(painel, copia=local / "dados" / "gh-pages")
+    arquivos = set(_git("ls-tree", "--name-only", "gh-pages", cwd=remoto).splitlines())
+    assert set(pages.OPCIONAIS) <= arquivos

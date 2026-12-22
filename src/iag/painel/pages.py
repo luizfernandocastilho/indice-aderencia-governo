@@ -1,7 +1,7 @@
 """Publica o painel estático no GitHub Pages (branch gh-pages).
 
 Uso: ``python -m iag.painel.pages [pasta]`` (padrão: dados/publicacao/painel, gerada por
-``make painel-estatico``). Copia index.html e dados.json para uma cópia de trabalho do branch
+``make painel-estatico``). Copia index.html, dados.json e, quando existirem, as páginas de emendas e municípios para uma cópia de trabalho do branch
 gh-pages em ``dados/gh-pages`` (fora do Git do main), grava CNAME e .nojekyll, faz commit e push.
 Se nada mudou, não faz commit. O branch gh-pages só guarda o painel; o código e os dados
 brutos continuam fora dele.
@@ -21,6 +21,8 @@ from iag.painel.dados import PAGES_BRANCH, PAGES_DOMINIO
 PASTA_PAINEL = RAIZ / "dados" / "publicacao" / "painel"
 COPIA = RAIZ / "dados" / "gh-pages"
 ARQUIVOS = ("index.html", "dados.json")
+# páginas de emendas e municípios: enviadas quando make painel-estatico as gerou
+OPCIONAIS = ("emendas.html", "emendas.json", "municipios.html", "municipios.json")
 
 
 @dataclass
@@ -66,6 +68,9 @@ def montar_site(origem: Path, copia: Path, dominio: str = PAGES_DOMINIO) -> None
         if not (origem / nome).exists():
             raise FileNotFoundError(f"{origem / nome} não existe: rode make painel-estatico antes")
         shutil.copyfile(origem / nome, copia / nome)
+    for nome in OPCIONAIS:
+        if (origem / nome).exists():
+            shutil.copyfile(origem / nome, copia / nome)
     (copia / ".nojekyll").write_text("", encoding="utf-8")
     cname = copia / "CNAME"
     if dominio:
